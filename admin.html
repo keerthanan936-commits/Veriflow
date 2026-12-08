@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeriFlow | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<style>
+:root{--navy:#10233f;--blue:#315bea;--bg:#f4f7fb;--muted:#718096;--line:#e5eaf2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172033}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:var(--navy);color:#fff;padding:24px 15px;z-index:5;display:flex;flex-direction:column}
+.logo{font-size:27px;font-weight:800;margin:0 0 38px 10px}
+.logo span{color:#60a5fa}
+.nav-btn{display:block;width:100%;padding:14px;margin:5px 0;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left;font-size:15px}
+.nav-btn:hover,.nav-btn.active{background:var(--blue)}
+.wallet-box{margin-top:auto;background:#19365d;padding:14px;border-radius:13px;font-size:13px}
+.wallet-box .addr{font-size:11px;color:#9ec5ff;margin:8px 0;word-break:break-all}
+.main{margin-left:235px;min-height:100vh}
+.topbar{background:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+.content{padding:25px;max-width:1500px;margin:auto}
+.hero{padding:27px;background:linear-gradient(120deg,#2563eb,#5b21b6);color:#fff;border-radius:15px;margin-bottom:20px}
+.hero h1{margin:0 0 10px}.hero p{line-height:1.5;margin:0}
+.btn{padding:10px 15px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:bold}
+.btn.secondary{background:#e8eefc;color:#1d4ed8}
+.btn.red{background:#fee2e2;color:#991b1b}
+.btn.green{background:#dcfce7;color:#166534}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{padding:13px;background:#dbeafe;color:#1d4ed8;border-radius:8px;margin-bottom:18px;line-height:1.5;overflow-wrap:anywhere}
+.notice.error{background:#ffedd5;color:#9a3412}
+.notice.ok{background:#dcfce7;color:#166534}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px;margin-bottom:20px}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 4px 12px #10233f08}
+.card p{font-size:14px;color:var(--muted);margin:0}
+.card h2{font-size:29px;margin:12px 0 0}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel h2{font-size:19px;margin:0 0 17px}
+.panel h3{font-size:16px;margin:22px 0 12px}
+.section[hidden]{display:none!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f8fafc;color:#64748b}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.search{padding:11px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:180px}
+select.search{flex:0 0 auto;min-width:150px}
+.empty{padding:24px;text-align:center;color:var(--muted);background:#f8fafc;border-radius:8px}
+.tag{display:inline-block;padding:5px 8px;border-radius:15px;background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:bold}
+.tag.open{background:#dbeafe;color:#1d4ed8}
+.tag.funded,.tag.completed,.tag.accepted{background:#dcfce7;color:#166534}
+.tag.disputed,.tag.submitted{background:#ffedd5;color:#9a3412}
+.tag.cancelled,.tag.refunded,.tag.rejected{background:#fee2e2;color:#991b1b}
+.muted{color:var(--muted)}.small{font-size:12px}
+.mono{font-family:monospace;word-break:break-all}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.login-wrap{max-width:450px;margin:30px auto}
+.field{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:7px 0 15px}
+.lock{max-width:460px;margin:35px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
+.modal{position:fixed;inset:0;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.show{display:flex}
+.modal-box{background:#fff;width:100%;max-width:650px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:24px;line-height:1.6}
+.timeline{margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.timeline li{padding:7px 0;border-bottom:1px solid #edf0f5}
+a{color:#1d4ed8}
+.dispute-card{border:1px solid #fed7aa;background:#fffaf5;border-radius:12px;padding:18px;margin-bottom:16px}
+.dispute-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.locked{background:#10233f;color:#fff;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.dispute-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px;font-size:13px}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;margin-bottom:4px;font-weight:bold}
+.reason{background:#fff;border:1px solid #fde2c8;border-radius:9px;padding:12px;margin-bottom:12px;font-size:14px;line-height:1.5}
+.decision{margin-top:14px;padding-top:14px;border-top:1px dashed #fdba74}
+.decision .field{margin:0 0 10px}
+.tag.freelancer-paid{background:#dcfce7;color:#166534}
+.tag.client-refunded{background:#fee2e2;color:#991b1b}
+.response-status{background:#fff;border:1px dashed #fdba74;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:4px}
+.decision textarea.field{resize:vertical;font-family:inherit}
+@media(max-width:1000px){.columns{grid-template-columns:1fr}}
+@media(max-width:600px){
+.sidebar{width:68px;padding:15px 5px}
+.logo{font-size:0;margin-left:8px}.logo:first-letter{font-size:24px}
+.brand-text,.nav-text,.wallet-box{display:none}
+.nav-btn{text-align:center;padding:13px 2px;font-size:18px}
+.main{margin-left:68px}.content{padding:12px}.topbar{padding:14px}
+.hero{padding:20px}.hero h1{font-size:23px}
+}
+
+/* Discussion thread */
+.thread-wrap { margin-top:14px; }
+.thread-toggle { background:#f1f5ff; color:#2455c5; border:1px solid #dbe5ff; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer; font-size:13px; }
+.thread { margin-top:10px; border:1px solid #e3e9f2; border-radius:12px; background:#fbfcfe; overflow:hidden; }
+.thread-list { max-height:360px; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.thread-empty { color:#8793a5; font-size:13px; padding:14px; text-align:center; }
+.msg { max-width:85%; background:#fff; border:1px solid #e6ebf2; border-radius:12px; padding:9px 12px; font-size:14px; align-self:flex-start; }
+.msg.mine { align-self:flex-end; background:#eef4ff; border-color:#d7e3ff; }
+.msg.admin { background:#fff8eb; border-color:#fde2b8; }
+.msg.event { border-left:4px solid #94a3b8; }
+.msg.event.client { border-left-color:#2862ed; }
+.msg.event.freelancer { border-left-color:#7c3aed; }
+.msg.event.admin { border-left-color:#d97706; }
+.msg-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:4px; }
+.msg-time { color:#94a3b8; margin-left:auto; }
+.msg-body { color:#334155; line-height:1.55; white-space:pre-line; word-break:break-word; }
+.msg-body a { color:#2455c5; }
+.role-tag { font-size:10px; font-weight:bold; padding:2px 7px; border-radius:10px; background:#eef2f7; color:#475569; text-transform:uppercase; }
+.role-tag.client { background:#dbeafe; color:#1d4ed8; }
+.role-tag.freelancer { background:#ede9fe; color:#5b21b6; }
+.role-tag.admin { background:#fef3c7; color:#92400e; }
+.kind-tag { font-size:11px; font-weight:bold; color:#475569; }
+.thread-form { display:flex; gap:8px; padding:10px; border-top:1px solid #e3e9f2; background:#fff; }
+.thread-form textarea { flex:1; min-height:44px; max-height:140px; resize:vertical; padding:10px; border:1px solid #d5deea; border-radius:9px; font:inherit; font-size:14px; outline:none; }
+.thread-form textarea:focus { border-color:#3264ed; }
+.thread-send { background:#2862ed; color:#fff; border:none; border-radius:9px; padding:0 18px; font-weight:bold; cursor:pointer; }
+.thread-send:disabled { opacity:.55; }
+.callout { margin-top:12px; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.6; }
+.callout.warn { background:#fff7ed; border:1px solid #fed7aa; color:#7c2d12; }
+.callout.info { background:#f0f6ff; border:1px solid #d6e4ff; color:#1e3a8a; }
+.callout b { display:block; margin-bottom:3px; }
+.secondary-action { background:#fff7ed; color:#9a3412; border:none; border-radius:8px; padding:10px 15px; font-weight:bold; cursor:pointer; }
+.nav-badge { background:#ef4444; color:#fff; border-radius:10px; font-size:11px; padding:1px 7px; margin-left:6px; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="logo">V<span class="brand-text">eriFlow</span></div>
+
+  <button class="nav-btn active" data-page="overview">📊 <span class="nav-text">Overview</span></button>
+  <button class="nav-btn" data-page="users">👥 <span class="nav-text">Users</span></button>
+  <button class="nav-btn" data-page="projects">📁 <span class="nav-text">Projects</span></button>
+  <button class="nav-btn" data-page="applications">📝 <span class="nav-text">Applications</span></button>
+  <button class="nav-btn" data-page="payments">💸 <span class="nav-text">Payments</span></button>
+  <button class="nav-btn" data-page="disputes">⚖️ <span class="nav-text">Disputes</span></button>
+  <button class="nav-btn" data-page="transactions">◈ <span class="nav-text">Transactions</span></button>
+
+  <div class="wallet-box">
+    <strong>🦊 Admin Wallet</strong>
+    <div class="addr" id="walletStatus">Not connected</div>
+    <button class="btn" id="connectBtn" style="width:100%">Connect MetaMask</button>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <strong>VeriFlow Admin Workspace</strong>
+  <div class="actions">
+    <span class="tag" id="apiBadge">Checking...</span>
+    <button class="btn secondary" id="refreshBtn">↻ Refresh</button>
+    <button class="btn red" id="logoutBtn" hidden>Log out</button>
+  </div>
+</header>
+
+<div class="content">
+
+  <div class="hero">
+    <h1>Welcome, Admin 👋</h1>
+    <p>Monitor users, projects, applications, escrow payments and disputes.</p>
+  </div>
+
+  <div id="notice" class="notice">Checking your admin session...</div>
+
+  <section id="loginSection" class="login-wrap panel" hidden>
+    <h2>Admin Login</h2>
+    <p class="muted small">Sign in with your existing authorized admin account.</p>
+    <form id="loginForm">
+      <label>Email</label>
+      <input class="field" id="loginEmail" type="email" required>
+      <label>Password</label>
+      <input class="field" id="loginPassword" type="password" required>
+      <button class="btn" type="submit" style="width:100%">Log in</button>
+    </form>
+  </section>
+
+  <div id="lockScreen" class="lock" hidden>
+    <h2>Admin access only</h2>
+    <p class="muted">You must log in using an account with the admin role.</p>
+  </div>
+
+  <div id="dashboard" hidden>
+
+    <section id="overview" class="section">
+      <div class="stats">
+        <div class="card"><p>Total Users</p><h2 id="sUsers">0</h2></div>
+        <div class="card"><p>Clients</p><h2 id="sClients">0</h2></div>
+        <div class="card"><p>Freelancers</p><h2 id="sFreelancers">0</h2></div>
+        <div class="card"><p>Total Projects</p><h2 id="sProjects">0</h2></div>
+        <div class="card"><p>Open Projects</p><h2 id="sOpen">0</h2></div>
+        <div class="card"><p>Funded Projects</p><h2 id="sFunded">0</h2></div>
+        <div class="card"><p>Open Disputes</p><h2 id="sDisputes">0</h2></div>
+        <div class="card"><p>ETH Locked in Escrow</p><h2 id="sLocked">0</h2></div>
+        <div class="card"><p>Applications</p><h2 id="sApplications">0</h2></div>
+      </div>
+
+      <div class="columns">
+        <div class="panel">
+          <h2>Recent Projects</h2>
+          <div id="recentProjects"></div>
+        </div>
+        <div class="panel">
+          <h2>System Status</h2>
+          <p id="systemStatus" class="muted">Checking backend...</p>
+          <hr style="border:0;border-top:1px solid #e5eaf2;margin:18px 0">
+          <h3>Admin Responsibilities</h3>
+          <p>• Monitor client and freelancer accounts</p>
+          <p>• Review projects and applications</p>
+          <p>• Review submitted work and transaction records</p>
+          <p>• Review disputes and record their resolution</p>
+          <p>• Monitor escrow activity</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="users" class="section" hidden>
+      <div class="panel">
+        <h2>Registered Users</h2>
+        <div class="filters">
+          <input id="userSearch" class="search" placeholder="Search name, email or wallet...">
+          <select id="roleFilter" class="search">
+            <option value="all">All roles</option>
+            <option value="client">Clients</option>
+            <option value="freelancer">Freelancers</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+        <div id="usersTable"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="section" hidden>
+      <div class="panel">
+        <h2>All Projects</h2>
+        <div class="filters">
+          <input id="projectSearch" class="search" placeholder="Search title, client or freelancer...">
+          <select id="statusFilter" class="search">
+            <option value="all">All statuses</option>
+            <option value="open">Open</option>
+            <option value="assigned">Assigned</option>
+            <option value="funded">Funded</option>
+            <option value="completed">Completed</option>
+            <option value="disputed">Disputed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </div>
+        <div id="projectsTable"></div>
+      </div>
+    </section>
+
+    <section id="applications" class="section" hidden>
+      <div class="panel">
+        <h2>Freelancer Applications</h2>
+        <input id="applicationSearch" class="search" placeholder="Search project, freelancer or wallet...">
+        <div id="applicationsTable"></div>
+      </div>
+    </section>
+
+    <section id="payments" class="section" hidden>
+      <div class="panel">
+        <h2>Escrow & Payments</h2>
+        <div class="notice">
+          Review funded projects, submitted work and payment transaction records.
+          A transaction must be executed on the escrow contract before its hash is recorded here.
+        </div>
+        <div id="paymentsTable"></div>
+      </div>
+    </section>
+
+    <section id="disputes" class="section" hidden>
+      <div class="panel">
+        <h2>Dispute Management</h2>
+        <div class="notice">
+          When a client or freelancer raises a dispute, the payment stays locked in the escrow contract.
+          Review the case below and decide: pay the freelancer or refund the client. Your decision runs on-chain with MetaMask and is recorded automatically.
+        </div>
+        <div id="disputesTable"></div>
+      </div>
+    </section>
+
+    <section id="transactions" class="section" hidden>
+      <div class="panel">
+        <h2>Transaction Records</h2>
+        <div id="transactionsTable"></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 id="modalTitle" style="margin:0">Project details</h2>
+      <button class="btn secondary" id="closeModal">✕</button>
+    </div>
+    <div id="modalBody" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ---------- PROJECT DISCUSSION (client ⇄ freelancer ⇄ admin) ----------
+const ROLE_LABEL = { client: "Client", freelancer: "Freelancer", admin: "Admin" };
+const KIND_LABEL = {
+    dispute: "⚠️ Dispute raised",
+    response: "↩️ Response",
+    revision_request: "✏️ Changes requested",
+    rework_order: "🔧 Rework ordered",
+    submission: "📦 Delivery",
+    decision: "⚖️ Final decision"
+};
+
+function threadMyId() {
+    if (typeof currentUser !== "undefined" && currentUser) return Number(currentUser.id);
+    if (typeof adminUser !== "undefined" && adminUser) return Number(adminUser.id);
+    return null;
+}
+
+function threadEsc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function threadLinkify(escaped) {
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function threadTime(v) {
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function threadBox(projectId, label = "💬 Discussion", open = false) {
+    return `
+        <div class="thread-wrap">
+            <button type="button" class="thread-toggle" onclick="toggleThread(${projectId})">${label}</button>
+            <div class="thread" id="thread-${projectId}" ${open ? "" : 'style="display:none"'}></div>
+        </div>`;
+}
+
+function toggleThread(projectId) {
+    const box = document.getElementById("thread-" + projectId);
+    if (!box) return;
+    const show = box.style.display === "none";
+    box.style.display = show ? "block" : "none";
+    if (show) loadThread(projectId);
+}
+
+async function loadThread(projectId) {
+    const box = document.getElementById("thread-" + projectId);
+    if (!box) return;
+    if (!box.innerHTML.trim()) box.innerHTML = '<div class="thread-empty">Loading...</div>';
+
+    try {
+        const { messages } = await api(`/projects/${projectId}/messages`);
+        const me = threadMyId();
+
+        box.innerHTML = `
+            <div class="thread-list">
+                ${messages.length ? messages.map(m => `
+                    <div class="msg ${threadEsc(m.sender_role)} ${Number(m.sender_id) === me ? "mine" : ""} ${m.kind !== "message" ? "event" : ""}">
+                        <div class="msg-head">
+                            <b>${threadEsc(m.sender_name)}</b>
+                            <span class="role-tag ${threadEsc(m.sender_role)}">${ROLE_LABEL[m.sender_role] || threadEsc(m.sender_role)}</span>
+                            ${KIND_LABEL[m.kind] ? `<span class="kind-tag">${KIND_LABEL[m.kind]}</span>` : ""}
+                            <span class="msg-time">${threadTime(m.created_at)}</span>
+                        </div>
+                        <div class="msg-body">${threadLinkify(threadEsc(m.message))}</div>
+                    </div>`).join("") : '<div class="thread-empty">No messages yet. Start the conversation.</div>'}
+            </div>
+            <form class="thread-form" onsubmit="sendThreadMessage(event, ${projectId})">
+                <textarea id="threadInput-${projectId}" maxlength="2000" required
+                    placeholder="Write a message. Add evidence links: GitHub commits, screenshots, demo video..."></textarea>
+                <button type="submit" class="thread-send">Send</button>
+            </form>`;
+
+        const list = box.querySelector(".thread-list");
+        if (list) list.scrollTop = list.scrollHeight;
+    } catch (error) {
+        box.innerHTML = `<div class="thread-empty">${threadEsc(error.message)}</div>`;
+    }
+}
+
+async function sendThreadMessage(event, projectId) {
+    event.preventDefault();
+    const input = document.getElementById("threadInput-" + projectId);
+    const button = event.target.querySelector("button");
+    const text = input.value.trim();
+    if (!text) return;
+
+    button.disabled = true;
+    try {
+        await api(`/projects/${projectId}/messages`, { method: "POST", body: JSON.stringify({ message: text }) });
+        input.value = "";
+        await loadThread(projectId);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function hoursLeft(fromDate, hours) {
+    const start = new Date(fromDate);
+    if (Number.isNaN(start.getTime())) return null;
+    return Math.round((start.getTime() + hours * 3600000 - Date.now()) / 3600000);
+}
+// ----------------------------------------------------------------------
+
+const API = "http://127.0.0.1:5000/api";
+
+let adminUser = null;
+let adminWallet = "";
+let users = [];
+let projects = [];
+let applications = [];
+
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+
+function short(value) {
+  return value ? value.slice(0,6) + "..." + value.slice(-4) : "—";
+}
+
+function date(value) {
+  return value ? new Date(value).toLocaleDateString("en-IN") : "—";
+}
+
+function time(value) {
+  return value ? new Date(value).toLocaleString("en-IN") : "—";
+}
+
+function txValid(value) {
+  return /^0x[0-9a-fA-F]{64}$/.test(String(value || ""));
+}
+
+function txLink(hash) {
+  return txValid(hash)
+    ? `<a href="https://sepolia.etherscan.io/tx/${esc(hash)}" target="_blank" rel="noopener">${short(hash)} ↗</a>`
+    : "—";
+}
+
+function safeLink(url) {
+  return /^https?:\/\//i.test(String(url || ""))
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener">Open delivery ↗</a>`
+    : esc(url || "—");
+}
+
+function tag(value) {
+  const s = String(value || "unknown").toLowerCase();
+  const cls = s.replace(/\s+/g,"-");
+  return `<span class="tag ${esc(cls)}">${esc(s)}</span>`;
+}
+
+function showNotice(message,type="") {
+  const el = $("notice");
+  el.textContent = message;
+  el.className = "notice" + (type ? " " + type : "");
+  el.style.display = message ? "block" : "none";
+}
+
+const TAB_SESSION_KEY = "veriflow_tab_session";
+let config = null;
+
+async function api(path,options={}) {
+  const tabSession = sessionStorage.getItem(TAB_SESSION_KEY);
+  const headers = {
+    "Content-Type":"application/json",
+    ...(options.headers || {})
+  };
+  if (tabSession) headers["x-veriflow-tab-session"] = tabSession;
+
+  const response = await fetch(API + path,{
+    ...options,
+    credentials:"include",
+    headers
+  });
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The backend returned an invalid response.");
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.message || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+/* ---------- AUTHENTICATION ---------- */
+
+async function checkSession() {
+  try {
+    const data = await api("/auth/me");
+
+    if (data.user.role !== "admin") {
+      adminUser = null;
+      $("dashboard").hidden = true;
+      $("lockScreen").hidden = false;
+      $("loginSection").hidden = true;
+      showNotice("This account is not an admin account.", "error");
+      return;
+    }
+
+    adminUser = data.user;
+    $("loginSection").hidden = true;
+    $("lockScreen").hidden = true;
+    $("dashboard").hidden = false;
+    $("logoutBtn").hidden = false;
+
+    showNotice("Welcome, " + adminUser.name + ". Admin session verified.", "ok");
+    await loadAll();
+
+  } catch (error) {
+    adminUser = null;
+    $("dashboard").hidden = true;
+    $("lockScreen").hidden = true;
+    $("loginSection").hidden = false;
+    $("logoutBtn").hidden = true;
+    $("apiBadge").textContent = "Login required";
+    showNotice("Please log in with your admin account.", "error");
+  }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  try {
+    const data = await api("/auth/login",{
+      method:"POST",
+      body:JSON.stringify({
+        email:$("loginEmail").value.trim(),
+        password:$("loginPassword").value
+      })
+    });
+
+    if (!data.tab_session) {
+      throw new Error("The server did not return a tab session. Check the backend.");
+    }
+    sessionStorage.setItem(TAB_SESSION_KEY, data.tab_session);
+
+    if (data.user.role !== "admin") {
+      await api("/auth/logout",{method:"POST"});
+      sessionStorage.removeItem(TAB_SESSION_KEY);
+      throw new Error("This account does not have admin access.");
+    }
+
+    adminUser = data.user;
+    $("loginPassword").value = "";
+    await checkSession();
+
+  } catch(error) {
+    showNotice(error.message,"error");
+  }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  try {
+    await api("/auth/logout",{method:"POST"});
+  } catch(error) {
+    console.error(error);
+  }
+
+  sessionStorage.removeItem(TAB_SESSION_KEY);
+  adminUser = null;
+  adminWallet = "";
+  $("dashboard").hidden = true;
+  $("loginSection").hidden = false;
+  $("logoutBtn").hidden = true;
+  updateWalletUI();
+  showNotice("You have been logged out.");
+});
+
+/* ---------- DATA ---------- */
+
+async function loadAll() {
+  if (!adminUser || adminUser.role !== "admin") return;
+
+  showNotice("Loading admin dashboard data...");
+
+  const results = await Promise.allSettled([
+    api("/admin/health"),
+    api("/admin/users"),
+    api("/admin/projects"),
+    api("/admin/applications"),
+    config ? Promise.resolve(config) : api("/config")
+  ]);
+
+  const health = results[0];
+  const userResult = results[1];
+  const projectResult = results[2];
+  const applicationResult = results[3];
+  if (results[4].status === "fulfilled") config = results[4].value;
+
+  if (health.status === "fulfilled") {
+    $("apiBadge").textContent = "API Connected";
+    $("systemStatus").textContent =
+      "Backend connected. Database: " + (health.value.database || "Connected");
+  } else {
+    $("apiBadge").textContent = "API Error";
+    $("systemStatus").textContent = health.reason.message;
+  }
+
+  users = userResult.status === "fulfilled"
+    ? userResult.value.users || [] : [];
+
+  projects = projectResult.status === "fulfilled"
+    ? projectResult.value.projects || [] : [];
+
+  applications = applicationResult.status === "fulfilled"
+    ? applicationResult.value.applications || [] : [];
+
+  renderAll();
+
+  const errors = [];
+  if (userResult.status === "rejected") errors.push("Users: " + userResult.reason.message);
+  if (projectResult.status === "rejected") errors.push("Projects: " + projectResult.reason.message);
+  if (applicationResult.status === "rejected") errors.push("Applications: " + applicationResult.reason.message);
+
+  if (errors.length) {
+    showNotice("Some data could not load: " + errors.join(" | "), "error");
+  } else {
+    showNotice("Admin dashboard data loaded successfully.", "ok");
+  }
+}
+
+function renderAll() {
+  renderStats();
+  renderRecent();
+  renderUsers();
+  renderProjects();
+  renderApplications();
+  renderPayments();
+  renderDisputes();
+  renderTransactions();
+}
+
+function renderStats() {
+  $("sUsers").textContent = users.length;
+  $("sClients").textContent = users.filter(u=>u.role==="client").length;
+  $("sFreelancers").textContent = users.filter(u=>u.role==="freelancer").length;
+  $("sProjects").textContent = projects.length;
+  $("sOpen").textContent = projects.filter(p=>p.status==="open").length;
+  $("sFunded").textContent = projects.filter(p=>p.status==="funded").length;
+  $("sDisputes").textContent = projects.filter(p=>p.status==="disputed").length;
+  const locked = projects
+    .filter(p=>["funded","disputed"].includes(p.status))
+    .reduce((sum,p)=>sum + (Number(p.escrow_eth) || 0), 0);
+  $("sLocked").textContent = Number(locked.toFixed(6)) + " ETH";
+  $("sApplications").textContent = applications.length;
+}
+
+function renderRecent() {
+  const recent = [...projects]
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+    .slice(0,5);
+
+  $("recentProjects").innerHTML = recent.length
+    ? recent.map(p=>`
+      <div style="padding:12px 0;border-bottom:1px solid #e5eaf2">
+        <strong>${esc(p.title)}</strong> ${tag(p.status)}
+        <div class="small muted" style="margin-top:5px">
+          ${money(p.budget_inr)} · ${esc(p.client_name || "Client")} · ${date(p.created_at)}
+        </div>
+      </div>
+    `).join("")
+    : '<div class="empty">No projects available.</div>';
+}
+
+/* ---------- USERS ---------- */
+
+function renderUsers() {
+  const q = $("userSearch").value.toLowerCase().trim();
+  const role = $("roleFilter").value;
+
+  const list = users.filter(u=>{
+    const matches = [u.name,u.email,u.role,u.wallet_address]
+      .join(" ").toLowerCase().includes(q);
+    return matches && (role==="all" || u.role===role);
+  });
+
+  $("usersTable").innerHTML = list.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Wallet</th><th>Joined</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(u=>`
+          <tr>
+            <td>${esc(u.id)}</td>
+            <td><strong>${esc(u.name)}</strong></td>
+            <td>${esc(u.email)}</td>
+            <td>${tag(u.role)}</td>
+            <td class="mono small">${esc(u.wallet_address || "Not linked")}</td>
+            <td>${date(u.created_at)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>
+  ` : '<div class="empty">No users found.</div>';
+}
+
+/* ---------- PROJECTS ---------- */
+
+function renderProjects() {
+  const q = $("projectSearch").value.toLowerCase().trim();
+  const status = $("statusFilter").value;
+
+  const list = projects.filter(p=>{
+    const matches = [
+      p.title,p.description,p.client_name,p.freelancer_name,p.skills
+    ].join(" ").toLowerCase().includes(q);
+
+    return matches && (status==="all" || p.status===status);
+  });
+
+  $("projectsTable").innerHTML = list.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Project</th><th>Client</th><th>Freelancer</th>
+        <th>Budget</th><th>Status</th><th>Deadline</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(p=>`
+          <tr>
+            <td><strong>${esc(p.title)}</strong><br>
+              <span class="small muted">#${esc(p.id)}</span>
+            </td>
+            <td>${esc(p.client_name || "—")}</td>
+            <td>${esc(p.freelancer_name || "Not selected")}</td>
+            <td>${money(p.budget_inr)}</td>
+            <td>${tag(p.status)}</td>
+            <td>${esc(p.deadline || "—")}</td>
+            <td>
+              <div class="actions">
+                <button class="btn secondary sm" onclick="viewProject(${Number(p.id)})">View</button>
+                ${p.status==="open"
+                  ? `<button class="btn red sm" onclick="cancelProject(${Number(p.id)})">Cancel</button>`
+                  : ""}
+              </div>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>
+  ` : '<div class="empty">No projects found.</div>';
+}
+
+/* ---------- APPLICATIONS ---------- */
+
+function renderApplications() {
+  const q = $("applicationSearch").value.toLowerCase().trim();
+
+  const list = applications.filter(a=>
+    [
+      a.project_title,a.freelancer_name,a.freelancer_wallet,
+      a.proposal,a.status
+    ].join(" ").toLowerCase().includes(q)
+  );
+
+  $("applicationsTable").innerHTML = list.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Project</th><th>Freelancer</th><th>Wallet</th>
+        <th>Proposal</th><th>Proposed Budget</th><th>Status</th><th>Applied</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(a=>`
+          <tr>
+            <td><strong>${esc(a.project_title)}</strong><br>
+              <span class="small muted">Project #${esc(a.project_id)}</span>
+            </td>
+            <td>${esc(a.freelancer_name || "—")}</td>
+            <td class="mono small">${esc(a.freelancer_wallet || "Not linked")}</td>
+            <td>${esc(a.proposal)}</td>
+            <td>${a.proposed_budget ? money(a.proposed_budget) : "Not specified"}</td>
+            <td>${tag(a.status)}</td>
+            <td>${date(a.created_at)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>
+  ` : '<div class="empty">No applications found.</div>';
+}
+
+/* ---------- PAYMENTS ---------- */
+
+function renderPayments() {
+  const list = projects.filter(p=>
+    ["funded","completed","disputed","refunded"].includes(p.status)
+  );
+
+  $("paymentsTable").innerHTML = list.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Project</th><th>Freelancer</th><th>Budget</th><th>Escrow (ETH)</th>
+        <th>Work status</th><th>Escrow transaction</th>
+        <th>Release transaction</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(p=>`
+          <tr>
+            <td>${esc(p.title)}<br><span class="small muted">#${esc(p.id)}</span></td>
+            <td>${esc(p.freelancer_name || "—")}<br>
+              <span class="mono small">${esc(p.freelancer_wallet || "")}</span>
+            </td>
+            <td>${money(p.budget_inr)}</td>
+            <td>${p.escrow_eth ? esc(p.escrow_eth) + (["funded","disputed"].includes(p.status) ? " 🔒" : "") : "—"}</td>
+            <td>${esc(p.work_status || "Not started")}</td>
+            <td>${txLink(p.escrow_tx)}</td>
+            <td>${txLink(p.release_tx)}</td>
+            <td>${tag(p.status)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>
+  ` : '<div class="empty">No escrow payment records found.</div>';
+}
+
+/* ---------- DISPUTES ---------- */
+
+function lockedEth(p) {
+  return p.escrow_eth ? Number(p.escrow_eth) : 0;
+}
+
+function party(name, wallet) {
+  return `${esc(name || "—")}<br><span class="mono small muted">${esc(wallet || "no wallet linked")}</span>`;
+}
+
+function renderDisputes() {
+  const open = projects.filter(p => p.status === "disputed");
+  const resolved = projects.filter(p => p.resolution_outcome);
+
+  const openHtml = open.length ? open.map(p => {
+    const id = Number(p.id);
+    return `
+    <div class="dispute-card">
+      <div class="dispute-head">
+        <div>
+          <strong style="font-size:16px">${esc(p.title)}</strong>
+          <span class="small muted">#${id}</span>
+        </div>
+        <div class="locked">🔒 ${esc(p.escrow_eth || "?")} ETH locked</div>
+      </div>
+
+      <div class="dispute-grid">
+        <div><div class="label">Client</div>${party(p.client_name, p.client_wallet)}</div>
+        <div><div class="label">Freelancer</div>${party(p.freelancer_name, p.freelancer_wallet)}</div>
+        <div><div class="label">Raised by</div>${tag(p.disputed_by || "unknown")}</div>
+        <div><div class="label">Budget</div>${money(p.budget_inr)}</div>
+      </div>
+
+      <div class="reason"><div class="label">Reason</div>${esc(p.dispute_reason || "—")}</div>
+
+      <div class="dispute-grid">
+        <div><div class="label">Work status</div>${esc(p.work_status || "not started")}</div>
+        <div><div class="label">Delivery</div>${p.work_link ? safeLink(p.work_link) : "Nothing submitted"}</div>
+        <div><div class="label">Freelancer notes</div>${esc(p.work_notes || "—")}</div>
+        <div><div class="label">Escrow tx</div>${txLink(p.escrow_tx)}</div>
+      </div>
+
+      <div class="response-status">${adminResponseLine(p)}</div>
+
+      ${threadBox(id, `💬 Case discussion${Number(p.message_count) ? " (" + Number(p.message_count) + ")" : ""}`, true)}
+
+      <div class="actions" style="margin-top:12px">
+        <button class="btn secondary sm" onclick="loadCaseDetails(${id}, this)">📜 Timeline & on-chain check</button>
+      </div>
+      <div id="case-${id}"></div>
+
+      <div class="decision">
+        <div class="label">Admin decision</div>
+        <textarea class="field" id="note-${id}" rows="3" placeholder="Decision note / required fixes. For rework, list exactly what the freelancer must fix."></textarea>
+        <div class="actions" style="align-items:center">
+          <button class="btn" style="background:#f59e0b" onclick="orderRework(${id}, this)">🔧 Order rework</button>
+          <span class="small muted">within</span>
+          <input type="number" id="days-${id}" min="1" max="14" value="3" class="field" style="width:70px;margin:0;padding:8px">
+          <span class="small muted">days</span>
+          <span style="flex:1"></span>
+          <button class="btn green" onclick="resolveDispute(${id}, 'freelancer', this)">💸 Pay freelancer</button>
+          <button class="btn red" onclick="resolveDispute(${id}, 'client', this)">↩️ Refund client</button>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">
+          <b>Rework</b> keeps the payment locked and sends the job back to the freelancer with your fixes (no blockchain transaction).
+          <b>Pay</b> / <b>Refund</b> run on the escrow contract with MetaMask and can only send the locked ETH to this freelancer or this client.
+        </p>
+      </div>
+    </div>`;
+  }).join("") : '<div class="empty">✅ No open disputes. Payments are flowing normally.</div>';
+
+  const historyHtml = resolved.length ? `
+    <h3>Resolved disputes</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Project</th><th>Raised by</th><th>Reason</th><th>Decision</th><th>Note</th><th>Transaction</th></tr></thead>
+      <tbody>
+        ${resolved.map(p => `
+          <tr>
+            <td>${esc(p.title)}<br><span class="small muted">#${esc(p.id)}</span></td>
+            <td>${tag(p.disputed_by || "—")}</td>
+            <td>${esc(p.dispute_reason || "—")}</td>
+            <td>${p.resolution_outcome === "freelancer" ? tag("freelancer paid") : tag("client refunded")}</td>
+            <td>${esc(p.resolution_note || "—")}</td>
+            <td>${txLink(p.resolution_tx)}</td>
+          </tr>`).join("")}
+      </tbody>
+    </table></div>` : "";
+
+  $("disputesTable").innerHTML = openHtml + historyHtml;
+  open.forEach(p => loadThread(Number(p.id)));
+}
+
+function adminResponseLine(p) {
+  const other = p.disputed_by === "client" ? "freelancer" : "client";
+  const replied = other === "freelancer" ? Number(p.freelancer_replies) > 0 : Number(p.client_replies) > 0;
+  const left = hoursLeft(p.disputed_at, 48);
+  if (replied) return `✅ The ${other} has responded. Review both sides in the discussion.`;
+  if (left !== null && left > 0) return `⏳ Waiting for the ${other}'s response — ${left}h left of the 48h window.`;
+  return `⌛ The ${other} did not respond within 48h. You may decide based on the evidence available.`;
+}
+
+async function orderRework(id, button) {
+  const fixes = $("note-" + id).value.trim();
+  const days = Number($("days-" + id).value) || 3;
+  if (fixes.length < 10) return showNotice("Write the fixes the freelancer must make in the decision note (at least 10 characters).", "error");
+  if (!confirm(`Order rework within ${days} day(s)?\n\nThe dispute closes, the payment stays locked, and the freelancer must fix and resubmit.`)) return;
+
+  button.disabled = true;
+  try {
+    const result = await api(`/admin/projects/${id}/rework`, {
+      method: "POST",
+      body: JSON.stringify({ fixes, days })
+    });
+    await loadAll();
+    showNotice(result.message || "Rework ordered.", "ok");
+  } catch (error) {
+    showNotice(error.message, "error");
+    button.disabled = false;
+  }
+}
+
+async function loadCaseDetails(id, button) {
+  const box = $("case-" + id);
+  button.disabled = true;
+  box.innerHTML = '<div class="empty small">Loading timeline and on-chain escrow...</div>';
+
+  const [events, chainState] = await Promise.allSettled([
+    api(`/projects/${id}/events`),
+    api(`/admin/projects/${id}/chain`)
+  ]);
+
+  const p = projects.find(x => Number(x.id) === id) || {};
+  let chainHtml;
+  if (chainState.status === "fulfilled") {
+    const e = chainState.value.escrow;
+    const mismatch =
+      e.status !== "locked" ||
+      (p.escrow_eth && Number(e.amount_eth) !== Number(p.escrow_eth));
+    chainHtml = `
+      <div class="notice ${mismatch ? "error" : "ok"}" style="margin-top:12px">
+        On-chain escrow: <b>${esc(e.status)}</b> · ${esc(e.amount_eth)} ETH ·
+        client ${short(e.client)} · freelancer ${short(e.freelancer)}
+        ${mismatch ? "<br>⚠️ The contract does not match the database. Check before deciding." : "<br>✓ Matches the database."}
+      </div>`;
+  } else {
+    chainHtml = `<div class="notice error" style="margin-top:12px">${esc(chainState.reason.message)}</div>`;
+  }
+
+  const list = events.status === "fulfilled" ? events.value.events || [] : [];
+  const timelineHtml = list.length
+    ? `<ul class="timeline">${list.map(e => `<li>${time(e.created_at)} — <b>${esc(e.actor_name || "VeriFlow")}</b>: ${esc(e.message)}</li>`).join("")}</ul>`
+    : '<div class="empty small">No activity recorded.</div>';
+
+  box.innerHTML = chainHtml + timelineHtml;
+  button.disabled = false;
+}
+
+async function resolveDispute(id, outcome, button) {
+  const p = projects.find(x => Number(x.id) === id);
+  if (!p) return;
+
+  const who = outcome === "freelancer"
+    ? `PAY the freelancer (${p.freelancer_name})`
+    : `REFUND the client (${p.client_name})`;
+
+  if (!confirm(`${who} with ${p.escrow_eth || "the locked"} ETH?\n\nThis runs on the blockchain and cannot be undone.`)) return;
+
+  const note = $("note-" + id).value.trim();
+  const buttons = button.parentElement.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  const original = button.textContent;
+  button.textContent = "Confirm in MetaMask...";
+
+  try {
+    const escrow = await getAdminEscrow();
+    const tx = await escrow.resolveDispute(id, outcome === "freelancer");
+
+    button.textContent = "Waiting for Sepolia...";
+    await tx.wait();
+
+    const result = await api(`/admin/projects/${id}/resolve`, {
+      method: "POST",
+      body: JSON.stringify({ outcome, note, tx_hash: tx.hash })
+    });
+
+    showNotice(result.message || "Dispute resolved.", "ok");
+    await loadAll();
+
+  } catch (error) {
+    const msg = error?.code === "ACTION_REJECTED" || error?.code === 4001
+      ? "You cancelled the transaction in MetaMask."
+      : (error?.shortMessage || error?.reason || error?.message || "Could not resolve the dispute.");
+    showNotice(msg, "error");
+    buttons.forEach(b => b.disabled = false);
+    button.textContent = original;
+  }
+}
+
+async function getAdminEscrow() {
+  if (!window.ethereum) throw new Error("MetaMask is not installed.");
+  if (!config?.escrow_address) throw new Error("Escrow contract is not configured on the server (.env ESCROW_CONTRACT_ADDRESS).");
+
+  const chainId = await window.ethereum.request({ method: "eth_chainId" });
+  if (chainId !== config.chain_id_hex) {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: config.chain_id_hex }] });
+  }
+
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const signer = await provider.getSigner();
+  const escrow = new ethers.Contract(config.escrow_address, config.escrow_abi, signer);
+
+  const [me, contractAdmin] = await Promise.all([signer.getAddress(), escrow.admin()]);
+  if (me.toLowerCase() !== contractAdmin.toLowerCase()) {
+    throw new Error(`Only the contract admin wallet (${short(contractAdmin)}) can resolve disputes. MetaMask is on ${short(me)}.`);
+  }
+  return escrow;
+}
+
+/* ---------- TRANSACTIONS ---------- */
+
+function renderTransactions() {
+  const list = projects.filter(p=>p.escrow_tx || p.release_tx || p.resolution_tx);
+
+  $("transactionsTable").innerHTML = list.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Project</th><th>Amount</th><th>Escrow</th>
+        <th>Release</th><th>Dispute resolution</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(p=>`
+          <tr>
+            <td>${esc(p.title)}<br><span class="small muted">#${esc(p.id)}</span></td>
+            <td>${money(p.budget_inr)}</td>
+            <td>${txLink(p.escrow_tx)}</td>
+            <td>${txLink(p.release_tx)}</td>
+            <td>${txLink(p.resolution_tx)}</td>
+            <td>${tag(p.status)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>
+  ` : '<div class="empty">No transactions recorded yet.</div>';
+}
+
+/* ---------- PROJECT DETAILS & ACTIVITY ---------- */
+
+async function viewProject(id) {
+  const p = projects.find(x=>Number(x.id)===Number(id));
+  if (!p) return;
+
+  $("modalTitle").textContent = p.title || "Project details";
+
+  $("modalBody").innerHTML = `
+    <p><b>Project ID:</b> ${esc(p.id)}</p>
+    <p><b>Description:</b><br>${esc(p.description || "—")}</p>
+    <p><b>Skills:</b> ${esc(p.skills || "—")}</p>
+    <p><b>Budget:</b> ${money(p.budget_inr)}</p>
+    <p><b>Client:</b> ${esc(p.client_name || "—")}</p>
+    <p><b>Freelancer:</b> ${esc(p.freelancer_name || "Not selected")}</p>
+    <p><b>Status:</b> ${tag(p.status)}</p>
+    <p><b>Work status:</b> ${esc(p.work_status || "Not started")}</p>
+    <p><b>Delivery:</b> ${safeLink(p.work_link)}</p>
+    <p><b>Work notes:</b> ${esc(p.work_notes || "—")}</p>
+    <p><b>Escrow transaction:</b> ${txLink(p.escrow_tx)}</p>
+    <p><b>Release transaction:</b> ${txLink(p.release_tx)}</p>
+    <p><b>Resolution transaction:</b> ${txLink(p.resolution_tx)}</p>
+    <p><b>Dispute reason:</b> ${esc(p.dispute_reason || "—")}</p>
+    <p><b>Created:</b> ${time(p.created_at)}</p>
+    <h3>Project Activity</h3>
+    <div id="projectEvents" class="empty">Loading activity...</div>
+  `;
+
+  $("modal").classList.add("show");
+
+  try {
+    const data = await api(`/projects/${id}/events`);
+
+    $("projectEvents").innerHTML = data.events?.length
+      ? `<ul class="timeline">
+          ${data.events.map(e=>`
+            <li>${time(e.created_at)} — <b>${esc(e.actor_name || "VeriFlow")}</b>: ${esc(e.message)}</li>
+          `).join("")}
+        </ul>`
+      : '<div class="empty">No activity recorded.</div>';
+
+  } catch(error) {
+    $("projectEvents").innerHTML = `<div class="notice error">${esc(error.message)}</div>`;
+  }
+}
+
+/* ---------- ADMIN PROJECT ACTION ---------- */
+
+async function cancelProject(id) {
+  const p = projects.find(x=>Number(x.id)===Number(id));
+  if (!p || p.status!=="open") return;
+
+  if (!confirm(`Cancel project "${p.title}"?`)) return;
+
+  try {
+    const result = await api(`/projects/${id}/cancel`,{
+      method:"POST",
+      body:JSON.stringify({})
+    });
+
+    showNotice(result.message || "Project cancelled.","ok");
+    await loadAll();
+
+  } catch(error) {
+    showNotice(error.message,"error");
+  }
+}
+
+/* ---------- METAMASK ---------- */
+
+function updateWalletUI() {
+  $("walletStatus").textContent = adminWallet ? short(adminWallet) : "Not connected";
+  $("connectBtn").textContent = adminWallet ? "Wallet Connected" : "Connect MetaMask";
+}
+
+async function connectWallet() {
+  if (!adminUser || adminUser.role!=="admin") {
+    return showNotice("Log in as admin first.","error");
+  }
+
+  if (!window.ethereum) {
+    return showNotice("MetaMask is not installed or enabled.","error");
+  }
+
+  try {
+    const accounts = await window.ethereum.request({
+      method:"eth_requestAccounts"
+    });
+
+    if (!accounts.length) return;
+
+    adminWallet = accounts[0];
+
+    if (adminUser.wallet_address &&
+        adminWallet.toLowerCase() !== adminUser.wallet_address.toLowerCase()) {
+      adminWallet = "";
+      updateWalletUI();
+      return showNotice("This wallet does not match the wallet linked to your admin account.","error");
+    }
+
+    const chainId = await window.ethereum.request({method:"eth_chainId"});
+
+    if (chainId !== "0xaa36a7") {
+      await window.ethereum.request({
+        method:"wallet_switchEthereumChain",
+        params:[{chainId:"0xaa36a7"}]
+      });
+    }
+
+    updateWalletUI();
+
+    let note = "Admin wallet connected on Sepolia.";
+    if (config?.escrow_address && window.ethers) {
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        const escrow = new ethers.Contract(config.escrow_address, config.escrow_abi, provider);
+        const contractAdmin = await escrow.admin();
+        note = contractAdmin.toLowerCase() === adminWallet.toLowerCase()
+          ? "✓ Connected as the escrow contract admin. You can resolve disputes."
+          : `⚠️ This wallet is not the escrow admin (${short(contractAdmin)}). Switch to the wallet that deployed the contract to resolve disputes.`;
+      } catch (e) {
+        note += " (Could not read the contract admin: " + (e.shortMessage || e.message) + ")";
+      }
+    }
+    showNotice(note, note.startsWith("⚠️") ? "error" : "ok");
+
+  } catch(error) {
+    showNotice(error.message || "Could not connect MetaMask.","error");
+  }
+}
+
+/* ---------- NAVIGATION ---------- */
+
+function showPage(page) {
+  document.querySelectorAll(".section").forEach(s=>{
+    s.hidden = s.id !== page;
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+}
+
+document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    if (!adminUser) return;
+    showPage(b.dataset.page);
+  });
+});
+
+$("refreshBtn").addEventListener("click",loadAll);
+$("connectBtn").addEventListener("click",connectWallet);
+$("closeModal").addEventListener("click",()=>$("modal").classList.remove("show"));
+$("modal").addEventListener("click",e=>{
+  if (e.target===$("modal")) $("modal").classList.remove("show");
+});
+
+$("userSearch").addEventListener("input",renderUsers);
+$("roleFilter").addEventListener("change",renderUsers);
+$("projectSearch").addEventListener("input",renderProjects);
+$("statusFilter").addEventListener("change",renderProjects);
+$("applicationSearch").addEventListener("input",renderApplications);
+
+if (window.ethereum) {
+  window.ethereum.on?.("accountsChanged",accounts=>{
+    adminWallet = accounts?.[0] || "";
+    updateWalletUI();
+  });
+
+  window.ethereum.on?.("chainChanged",()=>{
+    location.reload();
+  });
+}
+
+/* ---------- START ---------- */
+
+checkSession();
+</script>
+
+</body>
+</html>

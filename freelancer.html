@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeriFlow | Freelancer Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6fb;
+    color: #17243b;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #112442;
+    color: white;
+    padding: 22px 17px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 8px 5px 45px;
+}
+
+.logo span {
+    color: #54a8ff;
+}
+
+.nav-title {
+    font-size: 11px;
+    color: #9bb0ca;
+    margin: 0 12px 15px;
+}
+
+.nav button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: white;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 7px;
+}
+
+.nav button:hover,
+.nav button.active {
+    background: #2862e9;
+}
+
+.wallet-box {
+    margin-top: auto;
+    padding: 15px;
+    background: #1c385e;
+    border-radius: 13px;
+    font-size: 13px;
+}
+
+.wallet-box p {
+    margin: 10px 0;
+    color: #b8d3f5;
+    word-break: break-all;
+}
+
+.wallet-box button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: #3264ed;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.logout {
+    margin-top: 12px;
+    background: #263e60 !important;
+}
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 25px 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.topbar h2 {
+    font-size: 21px;
+}
+
+.user-label {
+    background: #dce9ff;
+    color: #2056c9;
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.hero {
+    background: linear-gradient(110deg, #2862ed, #5726b9);
+    padding: 32px;
+    border-radius: 17px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card,
+.panel {
+    background: white;
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: 0 4px 15px rgba(20, 40, 70, .05);
+}
+
+.stat-card p {
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 13px;
+}
+
+.stat-card h2 {
+    font-size: 29px;
+}
+
+.panel {
+    margin-bottom: 22px;
+}
+
+.panel h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5deea;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus,
+.field textarea:focus {
+    border-color: #3264ed;
+}
+
+.field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.primary-btn {
+    background: #2862ed;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background: #194ecb;
+}
+
+.secondary-btn {
+    background: #e8efff;
+    color: #2455c5;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.project-card {
+    border: 1px solid #e0e7f0;
+    border-radius: 12px;
+    padding: 19px;
+    margin-bottom: 14px;
+    background: white;
+}
+
+.project-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.project-heading h3 {
+    font-size: 17px;
+}
+
+.project-meta {
+    margin-top: 12px;
+    color: #728096;
+    font-size: 13px;
+}
+
+.project-details {
+    display: none;
+    border-top: 1px solid #e7edf5;
+    margin-top: 17px;
+    padding-top: 17px;
+    line-height: 1.8;
+    color: #47566b;
+}
+
+.project-details.show {
+    display: block;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #e4f7eb;
+    color: #188447;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.application-card {
+    border: 1px solid #e0e7f0;
+    padding: 17px;
+    border-radius: 11px;
+    margin-bottom: 13px;
+}
+
+.application-card p {
+    margin-top: 9px;
+    color: #66758a;
+    line-height: 1.6;
+}
+
+.empty {
+    text-align: center;
+    color: #8793a5;
+    background: #f8fafc;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    display: none;
+}
+
+.message.error {
+    display: block;
+    background: #ffeded;
+    color: #b42318;
+}
+
+.message.success {
+    display: block;
+    background: #e3f8eb;
+    color: #147a3d;
+}
+
+@media(max-width: 950px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        width: 75px;
+        padding: 12px 7px;
+    }
+
+    .logo {
+        font-size: 17px;
+        margin: 10px 0 30px;
+    }
+
+    .nav-title,
+    .nav button span,
+    .wallet-box p,
+    .wallet-box strong {
+        display: none;
+    }
+
+    .nav button {
+        text-align: center;
+        font-size: 20px;
+        padding: 13px 5px;
+    }
+
+    .wallet-box {
+        padding: 8px;
+    }
+
+    .wallet-box button {
+        font-size: 10px;
+        padding: 8px 3px;
+    }
+
+    .main {
+        margin-left: 75px;
+        width: calc(100% - 75px);
+        padding: 15px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .hero h1 {
+        font-size: 23px;
+    }
+}
+
+/* Profile + skill match */
+.profile-layout { display:grid; grid-template-columns:1.1fr 1fr; gap:22px; align-items:start; }
+.hint { font-weight:normal; color:#8793a5; font-size:12px; }
+.avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#2862ed,#5726b9); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; flex-shrink:0; }
+.preview-top { display:flex; gap:14px; align-items:flex-start; margin-bottom:14px; }
+.verified { background:#e4f7eb; color:#188447; font-size:11px; padding:3px 8px; border-radius:12px; margin-left:6px; }
+.unverified { background:#fff1e0; color:#9a3412; font-size:11px; padding:3px 8px; border-radius:12px; margin-left:6px; }
+.new-badge { background:#eef2ff; color:#4338ca; font-size:12px; padding:3px 9px; border-radius:12px; font-weight:bold; }
+.stars { color:#f5a524; letter-spacing:1px; }
+.stars-off { color:#d7dee8; }
+.muted { color:#8793a5; }
+.metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0; }
+.metrics div { background:#f6f9fd; border-radius:10px; padding:10px 6px; text-align:center; }
+.metrics b { display:block; font-size:16px; }
+.metrics span { font-size:11px; color:#718096; }
+.chips, .match-line { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; }
+.chip { background:#eef2f7; color:#47566b; padding:5px 10px; border-radius:14px; font-size:12px; }
+.chip.match { background:#e4f7eb; color:#188447; font-weight:bold; }
+.match-score { background:#fff1e0; color:#9a3412; padding:5px 10px; border-radius:14px; font-size:12px; font-weight:bold; }
+.match-score.full { background:#188447; color:#fff; }
+.block-title { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:#8793a5; font-weight:bold; margin:14px 0 8px; }
+.review { background:#fbfcfe; border:1px solid #eef2f7; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
+.review p { margin:5px 0; color:#334155; line-height:1.5; }
+.apply-note { color:#47566b; font-size:14px; margin-bottom:12px; }
+.warn-note { color:#9a3412; }
+.stat-card h2 span { font-size:24px; }
+@media(max-width: 1100px) { .profile-layout { grid-template-columns:1fr; } }
+
+/* Discussion thread */
+.thread-wrap { margin-top:14px; }
+.thread-toggle { background:#f1f5ff; color:#2455c5; border:1px solid #dbe5ff; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer; font-size:13px; }
+.thread { margin-top:10px; border:1px solid #e3e9f2; border-radius:12px; background:#fbfcfe; overflow:hidden; }
+.thread-list { max-height:360px; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.thread-empty { color:#8793a5; font-size:13px; padding:14px; text-align:center; }
+.msg { max-width:85%; background:#fff; border:1px solid #e6ebf2; border-radius:12px; padding:9px 12px; font-size:14px; align-self:flex-start; }
+.msg.mine { align-self:flex-end; background:#eef4ff; border-color:#d7e3ff; }
+.msg.admin { background:#fff8eb; border-color:#fde2b8; }
+.msg.event { border-left:4px solid #94a3b8; }
+.msg.event.client { border-left-color:#2862ed; }
+.msg.event.freelancer { border-left-color:#7c3aed; }
+.msg.event.admin { border-left-color:#d97706; }
+.msg-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:4px; }
+.msg-time { color:#94a3b8; margin-left:auto; }
+.msg-body { color:#334155; line-height:1.55; white-space:pre-line; word-break:break-word; }
+.msg-body a { color:#2455c5; }
+.role-tag { font-size:10px; font-weight:bold; padding:2px 7px; border-radius:10px; background:#eef2f7; color:#475569; text-transform:uppercase; }
+.role-tag.client { background:#dbeafe; color:#1d4ed8; }
+.role-tag.freelancer { background:#ede9fe; color:#5b21b6; }
+.role-tag.admin { background:#fef3c7; color:#92400e; }
+.kind-tag { font-size:11px; font-weight:bold; color:#475569; }
+.thread-form { display:flex; gap:8px; padding:10px; border-top:1px solid #e3e9f2; background:#fff; }
+.thread-form textarea { flex:1; min-height:44px; max-height:140px; resize:vertical; padding:10px; border:1px solid #d5deea; border-radius:9px; font:inherit; font-size:14px; outline:none; }
+.thread-form textarea:focus { border-color:#3264ed; }
+.thread-send { background:#2862ed; color:#fff; border:none; border-radius:9px; padding:0 18px; font-weight:bold; cursor:pointer; }
+.thread-send:disabled { opacity:.55; }
+.callout { margin-top:12px; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.6; }
+.callout.warn { background:#fff7ed; border:1px solid #fed7aa; color:#7c2d12; }
+.callout.info { background:#f0f6ff; border:1px solid #d6e4ff; color:#1e3a8a; }
+.callout b { display:block; margin-bottom:3px; }
+.secondary-action { background:#fff7ed; color:#9a3412; border:none; border-radius:8px; padding:10px 15px; font-weight:bold; cursor:pointer; }
+.nav-badge { background:#ef4444; color:#fff; border-radius:10px; font-size:11px; padding:1px 7px; margin-left:6px; font-weight:bold; }
+</style>
+<style>
+/* Freelancer-only additions (same look as the client page) */
+.status.open { background:#dbeafe; color:#1d4ed8; }
+.status.assigned { background:#ede9fe; color:#5b21b6; }
+.status.funded, .status.completed, .status.accepted { background:#e4f7eb; color:#188447; }
+.status.disputed, .status.submitted, .status.pending { background:#fff1e0; color:#9a3412; }
+.status.cancelled, .status.refunded, .status.rejected { background:#ffeded; color:#b42318; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.danger-btn { background:#ffeded; color:#b42318; border:none; border-radius:8px; padding:10px 15px; font-weight:bold; cursor:pointer; }
+.inline-form { margin-top:15px; padding-top:15px; border-top:1px solid #e7edf5; }
+.inline-form .field { margin-bottom:12px; }
+.search-box { width:100%; padding:13px; border:1px solid #d5deea; border-radius:9px; font-size:14px; margin-bottom:18px; outline:none; }
+.search-box:focus { border-color:#3264ed; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+a.link { color:#2455c5; }
+.project-card.clickable { cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+.project-card.clickable:hover { border-color:#3264ed; box-shadow:0 4px 14px rgba(40,98,237,.12); }
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">V <span>VeriFlow</span></div>
+
+    <div class="nav-title">FREELANCER WORKSPACE</div>
+
+    <div class="nav">
+        <button class="active" onclick="showSection('overview',this)">📊 <span>Overview</span></button>
+        <button onclick="showSection('browse',this)">🔎 <span>Find Projects</span></button>
+        <button onclick="showSection('applications',this)">📝 <span>My Applications</span></button>
+        <button onclick="showSection('work',this)">💼 <span>My Work</span><span class="nav-badge" id="workBadge" style="display:none"></span></button>
+        <button onclick="showSection('profile',this)">👤 <span>My Profile</span></button>
+    </div>
+
+    <div class="wallet-box">
+        <strong>🦊 Ethereum Wallet</strong>
+        <p id="walletAddress">Not connected</p>
+        <button id="walletButton" onclick="connectWallet()">Connect MetaMask</button>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h2>VeriFlow Freelancer Workspace</h2>
+        <div class="user-label" id="freelancerName">FREELANCER</div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section active">
+
+        <div class="hero">
+            <h1>Welcome to VeriFlow 👋</h1>
+            <p>
+                Build your reputation, get hired on your profile and get paid securely
+                through blockchain escrow once your work is approved.
+            </p>
+        </div>
+
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+            <div class="stat-card"><p>Open Projects</p><h2 id="statOpen">0</h2></div>
+            <div class="stat-card"><p>My Applications</p><h2 id="statApplications">0</h2></div>
+            <div class="stat-card"><p>Active Work</p><h2 id="statActive">0</h2></div>
+            <div class="stat-card"><p>Completed</p><h2 id="statCompleted">0</h2></div>
+            <div class="stat-card"><p>Rating</p><h2 id="statRating">—</h2></div>
+        </div>
+
+        <div class="panel">
+            <h2>Latest Open Projects</h2>
+            <div id="recentProjects"><div class="empty">Loading projects...</div></div>
+        </div>
+
+    </section>
+
+    <!-- FIND PROJECTS -->
+    <section id="browse" class="section">
+        <div class="panel">
+            <h2>🔎 Find Projects</h2>
+            <p style="color:#718096;margin-bottom:20px">
+                Open projects posted by clients. Apply in one click — clients see your profile, rating and reviews.
+            </p>
+            <input id="searchBox" class="search-box" placeholder="Search by title, skills or description..." oninput="renderBrowse()">
+            <div id="browseList"><div class="empty">Loading projects...</div></div>
+        </div>
+    </section>
+
+    <!-- MY APPLICATIONS -->
+    <section id="applications" class="section">
+        <div class="panel">
+            <h2>📝 My Applications</h2>
+            <p style="color:#718096;margin-bottom:20px">
+                Proposals you have sent and their current status.
+            </p>
+            <div id="applicationList"><div class="empty">Loading applications...</div></div>
+        </div>
+    </section>
+
+    <!-- MY PROFILE -->
+    <section id="profile" class="section">
+
+        <div id="profileBanner"></div>
+
+        <div class="profile-layout">
+
+            <div class="panel">
+                <h2>👤 My Professional Profile</h2>
+                <p style="color:#718096;margin-bottom:20px">
+                    Clients hire based on this profile, your rating and your past reviews. A complete profile gets hired more.
+                </p>
+
+                <form id="profileForm" onsubmit="saveProfile(event)">
+                    <div class="form-grid">
+                        <div class="field full">
+                            <label>Professional Headline *</label>
+                            <input id="pf-headline" maxlength="120" required placeholder="e.g. Full-stack web developer (PHP, MySQL, React)">
+                        </div>
+                        <div class="field full">
+                            <label>Skills * <span class="hint">(comma separated — matched against project requirements)</span></label>
+                            <input id="pf-skills" maxlength="500" required placeholder="HTML, CSS, JavaScript, PHP, MySQL, React">
+                        </div>
+                        <div class="field full">
+                            <label>About you</label>
+                            <textarea id="pf-bio" maxlength="2000" placeholder="Your experience, the kind of projects you do best, how you work with clients..."></textarea>
+                        </div>
+                        <div class="field">
+                            <label>Experience (years)</label>
+                            <input type="number" id="pf-experience" min="0" max="60" step="1" placeholder="e.g. 3">
+                        </div>
+                        <div class="field">
+                            <label>Hourly rate (₹)</label>
+                            <input type="number" id="pf-rate" min="0" step="1" placeholder="e.g. 500">
+                        </div>
+                        <div class="field full">
+                            <label>Location</label>
+                            <input id="pf-location" maxlength="100" placeholder="e.g. Bengaluru, India">
+                        </div>
+                        <div class="field">
+                            <label>Portfolio link</label>
+                            <input type="url" id="pf-portfolio" placeholder="https://...">
+                        </div>
+                        <div class="field">
+                            <label>GitHub</label>
+                            <input type="url" id="pf-github" placeholder="https://github.com/...">
+                        </div>
+                        <div class="field full">
+                            <label>LinkedIn</label>
+                            <input type="url" id="pf-linkedin" placeholder="https://linkedin.com/in/...">
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn" id="saveProfileBtn">Save Profile</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>👁️ How clients see you</h2>
+                <div id="profilePreview"><div class="empty">Loading...</div></div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- MY WORK -->
+    <section id="work" class="section">
+        <div class="panel">
+            <h2>💼 My Work</h2>
+            <p style="color:#718096;margin-bottom:20px">
+                Projects assigned to you. Start work once escrow is funded, then submit your delivery.
+            </p>
+            <div id="workList"><div class="empty">Loading work...</div></div>
+        </div>
+    </section>
+
+</main>
+</div>
+
+<script>
+// ===================== DEMO MODE (for presentations) =====================
+// true  = freelancers without a profile/reviews show a realistic sample profile
+// false = show only real data from the database
+const DEMO_MODE = true;
+
+const DEMO_PROFILES = [
+    {
+        headline: "Full Stack Developer (React, Node.js, MySQL)",
+        skills: "React, Node.js, MySQL, JavaScript, PHP, HTML, CSS",
+        bio: "Full stack developer who builds fast, secure web applications end to end — from database design to polished React interfaces. I share daily progress updates and deliver on time.",
+        experience_years: 4, hourly_rate_inr: 600, location: "Bengaluru, India", slug: "dev",
+        stats: { completed: 12, success_rate: 96, earned_eth: 0.0342, avg_rating: 4.8, review_count: 12, disputes: 0, active: 1 }
+    },
+    {
+        headline: "Frontend Developer & UI Designer",
+        skills: "HTML, CSS, JavaScript, Bootstrap, React, Figma, PHP",
+        bio: "Frontend developer focused on clean, responsive and accessible websites. I turn ideas into pixel-perfect pages that load fast on every device.",
+        experience_years: 3, hourly_rate_inr: 450, location: "Mysuru, India", slug: "ui",
+        stats: { completed: 9, success_rate: 100, earned_eth: 0.0187, avg_rating: 4.7, review_count: 9, disputes: 0, active: 0 }
+    },
+    {
+        headline: "PHP & MySQL Web Application Developer",
+        skills: "PHP, MySQL, JavaScript, HTML, CSS, Laravel",
+        bio: "I build reliable database-driven web apps — portals, dashboards and management systems — with clean, well-documented code.",
+        experience_years: 5, hourly_rate_inr: 550, location: "Hyderabad, India", slug: "web",
+        stats: { completed: 15, success_rate: 94, earned_eth: 0.0415, avg_rating: 4.9, review_count: 15, disputes: 0, active: 1 }
+    },
+    {
+        headline: "MERN Stack Developer",
+        skills: "MongoDB, Express, React, Node.js, JavaScript, MySQL, HTML, CSS",
+        bio: "MERN developer who loves turning complex requirements into simple, fast apps. Strong focus on testing, performance and clear communication.",
+        experience_years: 3, hourly_rate_inr: 500, location: "Chennai, India", slug: "mern",
+        stats: { completed: 8, success_rate: 100, earned_eth: 0.0221, avg_rating: 4.6, review_count: 8, disputes: 0, active: 1 }
+    }
+];
+
+const DEMO_REVIEWS = [
+    { rating: 5, project_title: "E-commerce Store with Cart & Payments", client_name: "Arjun Mehta", comment: "Excellent work! Delivered the full store before the deadline and explained every module clearly.", days: 12 },
+    { rating: 5, project_title: "Hospital Appointment Booking System", client_name: "Priya Nair", comment: "Very professional. Clean code, great communication, and handled every change request quickly.", days: 34 },
+    { rating: 4, project_title: "Inventory Dashboard for Retail Shop", client_name: "Rahul Verma", comment: "Good quality work. A couple of small revisions were needed but they were fixed the same day.", days: 58 },
+    { rating: 5, project_title: "College Event Registration Portal", client_name: "Sneha Kulkarni", comment: "Smooth experience from start to finish. Our fest registrations went live without a single issue.", days: 81 },
+    { rating: 5, project_title: "Library Management System", client_name: "Vikram Rao", comment: "Delivered exactly what we asked for. Very responsive and easy to work with.", days: 107 },
+    { rating: 5, project_title: "Restaurant Website with Online Ordering", client_name: "Ananya Iyer", comment: "The site looks beautiful and works perfectly on mobile. Highly recommended.", days: 133 },
+    { rating: 4, project_title: "Fitness Tracker Web App", client_name: "Karthik S", comment: "Solid work and good communication. Would hire again.", days: 160 },
+    { rating: 5, project_title: "Online Quiz Platform", client_name: "Meera Joshi", comment: "Built a reliable quiz system with timers and results. Great problem solver.", days: 188 }
+];
+
+const DEMO_BUDGETS = [45000, 38000, 30000, 18000, 25000, 22000, 34000, 28000];
+
+function demoDate(daysAgo) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString();
+}
+
+function demoSeed(f) {
+    // same freelancer → same demo profile every time
+    const key = String(f?.id ?? "") + String(f?.name ?? "");
+    let h = 0;
+    for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return h;
+}
+
+function demoSlug(name) {
+    return String(name || "freelancer").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "freelancer";
+}
+
+// Fills ONLY what is missing. Real profile fields and real reviews always win.
+function withDemo(f) {
+    if (!DEMO_MODE || !f) return f;
+
+    const seed = demoSeed(f);
+    const t = DEMO_PROFILES[seed % DEMO_PROFILES.length];
+    const slug = demoSlug(f.name);
+    const realStats = f.stats || {};
+    const hasRealReviews = Number(realStats.review_count) > 0;
+
+    // rotate reviews so different freelancers show different ones
+    const start = seed % DEMO_REVIEWS.length;
+    const rotated = [...DEMO_REVIEWS.slice(start), ...DEMO_REVIEWS.slice(0, start)];
+    const reviews = rotated.slice(0, 5).map(r => ({ ...r, created_at: demoDate(r.days) }));
+
+    const memberSince = new Date(f.member_since || Date.now());
+    const oldEnough = Date.now() - memberSince.getTime() > 180 * 86400000;
+
+    return {
+        ...f,
+        headline: f.headline || t.headline,
+        skills: f.skills || t.skills,
+        bio: f.bio || t.bio,
+        experience_years: f.experience_years ?? t.experience_years,
+        hourly_rate_inr: f.hourly_rate_inr || t.hourly_rate_inr,
+        location: f.location || t.location,
+        portfolio_url: f.portfolio_url || `https://${slug}.${t.slug}.in`,
+        github_url: f.github_url || `https://github.com/${slug}`,
+        linkedin_url: f.linkedin_url || `https://www.linkedin.com/in/${slug}`,
+        member_since: oldEnough ? f.member_since : demoDate(300 + (seed % 200)),
+        wallet_verified: true,
+        profile_complete: true,
+        stats: hasRealReviews ? realStats : { ...t.stats },
+        recent_reviews: hasRealReviews ? f.recent_reviews : reviews.slice(0, 2),
+        reviews: hasRealReviews ? f.reviews : reviews,
+        completed_projects: (f.completed_projects && f.completed_projects.length)
+            ? f.completed_projects
+            : reviews.map((r, i) => ({
+                title: r.project_title,
+                client_name: r.client_name,
+                budget_inr: DEMO_BUDGETS[i % DEMO_BUDGETS.length],
+                rating: r.rating
+            }))
+    };
+}
+// ========================================================================
+
+// ---------- PROJECT DISCUSSION (client ⇄ freelancer ⇄ admin) ----------
+const ROLE_LABEL = { client: "Client", freelancer: "Freelancer", admin: "Admin" };
+const KIND_LABEL = {
+    dispute: "⚠️ Dispute raised",
+    response: "↩️ Response",
+    revision_request: "✏️ Changes requested",
+    rework_order: "🔧 Rework ordered",
+    submission: "📦 Delivery",
+    decision: "⚖️ Final decision"
+};
+
+function threadMyId() {
+    if (typeof currentUser !== "undefined" && currentUser) return Number(currentUser.id);
+    if (typeof adminUser !== "undefined" && adminUser) return Number(adminUser.id);
+    return null;
+}
+
+function threadEsc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function threadLinkify(escaped) {
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function threadTime(v) {
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function threadBox(projectId, label = "💬 Discussion", open = false) {
+    return `
+        <div class="thread-wrap">
+            <button type="button" class="thread-toggle" onclick="toggleThread(${projectId})">${label}</button>
+            <div class="thread" id="thread-${projectId}" ${open ? "" : 'style="display:none"'}></div>
+        </div>`;
+}
+
+function toggleThread(projectId) {
+    const box = document.getElementById("thread-" + projectId);
+    if (!box) return;
+    const show = box.style.display === "none";
+    box.style.display = show ? "block" : "none";
+    if (show) loadThread(projectId);
+}
+
+async function loadThread(projectId) {
+    const box = document.getElementById("thread-" + projectId);
+    if (!box) return;
+    if (!box.innerHTML.trim()) box.innerHTML = '<div class="thread-empty">Loading...</div>';
+
+    try {
+        const { messages } = await api(`/projects/${projectId}/messages`);
+        const me = threadMyId();
+
+        box.innerHTML = `
+            <div class="thread-list">
+                ${messages.length ? messages.map(m => `
+                    <div class="msg ${threadEsc(m.sender_role)} ${Number(m.sender_id) === me ? "mine" : ""} ${m.kind !== "message" ? "event" : ""}">
+                        <div class="msg-head">
+                            <b>${threadEsc(m.sender_name)}</b>
+                            <span class="role-tag ${threadEsc(m.sender_role)}">${ROLE_LABEL[m.sender_role] || threadEsc(m.sender_role)}</span>
+                            ${KIND_LABEL[m.kind] ? `<span class="kind-tag">${KIND_LABEL[m.kind]}</span>` : ""}
+                            <span class="msg-time">${threadTime(m.created_at)}</span>
+                        </div>
+                        <div class="msg-body">${threadLinkify(threadEsc(m.message))}</div>
+                    </div>`).join("") : '<div class="thread-empty">No messages yet. Start the conversation.</div>'}
+            </div>
+            <form class="thread-form" onsubmit="sendThreadMessage(event, ${projectId})">
+                <textarea id="threadInput-${projectId}" maxlength="2000" required
+                    placeholder="Write a message. Add evidence links: GitHub commits, screenshots, demo video..."></textarea>
+                <button type="submit" class="thread-send">Send</button>
+            </form>`;
+
+        const list = box.querySelector(".thread-list");
+        if (list) list.scrollTop = list.scrollHeight;
+    } catch (error) {
+        box.innerHTML = `<div class="thread-empty">${threadEsc(error.message)}</div>`;
+    }
+}
+
+async function sendThreadMessage(event, projectId) {
+    event.preventDefault();
+    const input = document.getElementById("threadInput-" + projectId);
+    const button = event.target.querySelector("button");
+    const text = input.value.trim();
+    if (!text) return;
+
+    button.disabled = true;
+    try {
+        await api(`/projects/${projectId}/messages`, { method: "POST", body: JSON.stringify({ message: text }) });
+        input.value = "";
+        await loadThread(projectId);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function hoursLeft(fromDate, hours) {
+    const start = new Date(fromDate);
+    if (Number.isNaN(start.getTime())) return null;
+    return Math.round((start.getTime() + hours * 3600000 - Date.now()) / 3600000);
+}
+// ----------------------------------------------------------------------
+
+const API = "http://127.0.0.1:5000/api";
+
+// Separate session token for each browser tab
+const TAB_SESSION_KEY = "veriflow_tab_session";
+
+let currentUser = null;
+let projects = [];
+let applications = [];
+let walletAddress = "";
+let myProfile = null;
+
+// API HELPER
+async function api(path, options = {}) {
+
+    const tabSession = sessionStorage.getItem(TAB_SESSION_KEY);
+
+    const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+    };
+
+    if (tabSession) {
+        headers["x-veriflow-tab-session"] = tabSession;
+    }
+
+    const response = await fetch(API + path, {
+        ...options,
+        credentials: "include",
+        headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+// MESSAGE
+function showMessage(text, type = "success") {
+    const box = document.getElementById("message");
+    box.textContent = text;
+    box.className = "message " + type;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => { box.className = "message"; }, 4500);
+}
+
+// NAVIGATION
+function showSection(sectionId, button) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(sectionId).classList.add("active");
+    document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+    if (button) button.classList.add("active");
+}
+
+// INITIALIZE
+async function init() {
+    try {
+        const result = await api("/auth/me");
+        currentUser = result.user;
+
+        if (!currentUser || currentUser.role !== "freelancer") {
+            showMessage("Please log in using a freelancer account.", "error");
+            setTimeout(() => { window.location.href = "index.html"; }, 1800);
+            return;
+        }
+
+        document.getElementById("freelancerName").textContent = currentUser.name.toUpperCase();
+
+        if (currentUser.wallet_address) {
+            walletAddress = currentUser.wallet_address;
+            updateWalletUI();
+        }
+
+        await loadDashboard();
+
+    } catch (error) {
+        showMessage(error.message + " Please log in again.", "error");
+        setTimeout(() => { window.location.href = "index.html"; }, 1800);
+    }
+}
+
+// LOAD DATA
+async function loadDashboard() {
+    try {
+        const [projectResult, applicationResult, profileResult] = await Promise.all([
+            api("/projects"),
+            api("/applications"),
+            api(`/freelancers/${currentUser.id}`)
+        ]);
+
+        projects = projectResult.projects || [];
+        applications = applicationResult.applications || [];
+        myProfile = profileResult.freelancer;
+
+        renderAll();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+function renderAll() {
+    updateStats();
+    renderRecent();
+    renderBrowse();
+    renderApplications();
+    renderWork();
+    renderProfile();
+}
+
+// HELPERS
+const openProjects = () => projects.filter(p => p.status === "open");
+const myWork = () => projects.filter(p => Number(p.freelancer_id) === Number(currentUser.id));
+const myApplicationFor = id => applications.find(a => Number(a.project_id) === Number(id));
+
+function money(v) {
+    return "₹" + Number(v || 0).toLocaleString("en-IN");
+}
+
+function statusBadge(status) {
+    const value = String(status || "open").toLowerCase();
+    return `<span class="status ${escapeHTML(value)}">${escapeHTML(value.toUpperCase())}</span>`;
+}
+
+function txLink(hash) {
+    return /^0x[0-9a-fA-F]{64}$/.test(String(hash || ""))
+        ? `<a class="link" href="https://sepolia.etherscan.io/tx/${escapeHTML(hash)}" target="_blank" rel="noopener">${escapeHTML(hash.slice(0, 10))}… ↗</a>`
+        : "—";
+}
+
+// STATS
+function updateStats() {
+    const work = myWork();
+    document.getElementById("statOpen").textContent = openProjects().length;
+    document.getElementById("statApplications").textContent = applications.length;
+    document.getElementById("statActive").textContent =
+        work.filter(p => ["assigned", "funded", "disputed"].includes(p.status)).length;
+    const actions = work.filter(p =>
+        (p.status === "funded" && ["revision_requested", "not_started", "in_progress"].includes(p.work_status || "not_started")) ||
+        (p.status === "disputed" && p.disputed_by !== "freelancer" && !Number(p.freelancer_replies))
+    ).length;
+    const wb = document.getElementById("workBadge");
+    wb.textContent = actions;
+    wb.style.display = actions ? "inline-block" : "none";
+
+    document.getElementById("statCompleted").textContent =
+        work.filter(p => p.status === "completed").length;
+    const st = withDemo(myProfile)?.stats || {};
+    document.getElementById("statRating").innerHTML = st.review_count
+        ? `${st.avg_rating} <span style="color:#f5a524">★</span>`
+        : "—";
+}
+
+// OVERVIEW: latest open projects
+function renderRecent() {
+    const list = openProjects().slice(0, 3);
+    const box = document.getElementById("recentProjects");
+
+    if (!list.length) {
+        box.innerHTML = `<div class="empty">No open projects right now. Check back soon!</div>`;
+        return;
+    }
+
+    box.innerHTML = list.map(p => `
+        <div class="project-card clickable" onclick="openProject(${Number(p.id)})">
+            <div class="project-heading">
+                <h3>${escapeHTML(p.title)}</h3>
+                ${statusBadge(p.status)}
+            </div>
+            <div class="project-meta">
+                Budget: ${money(p.budget_inr)} &nbsp; | &nbsp;
+                Client: ${escapeHTML(p.client_name || "Client")}
+            </div>
+            <div class="actions">
+                <button class="secondary-btn" onclick="event.stopPropagation(); openProject(${Number(p.id)})">View details & apply →</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+// Jump from Overview to Find Projects with this project's details opened
+function openProject(id) {
+    showSection("browse", document.querySelectorAll(".nav button")[1]);
+    document.getElementById("searchBox").value = "";
+    renderBrowse();
+
+    const details = document.getElementById("details-" + id);
+    if (details) {
+        details.classList.add("show");
+        const applyForm = document.getElementById("apply-" + id);
+        if (applyForm) applyForm.classList.add("show");
+        details.closest(".project-card").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+}
+
+// FIND PROJECTS
+function renderBrowse() {
+    const q = document.getElementById("searchBox").value.toLowerCase().trim();
+    const box = document.getElementById("browseList");
+
+    const list = openProjects().filter(p =>
+        [p.title, p.skills, p.description].join(" ").toLowerCase().includes(q)
+    );
+
+    if (!list.length) {
+        box.innerHTML = `<div class="empty">No open projects match your search.</div>`;
+        return;
+    }
+
+    box.innerHTML = list.map(p => {
+        const id = Number(p.id);
+        const applied = myApplicationFor(id);
+
+        return `
+        <div class="project-card">
+            <div class="project-heading">
+                <h3>${escapeHTML(p.title)}</h3>
+                <button class="secondary-btn" onclick="toggle('details-${id}')">View details ▼</button>
+            </div>
+
+            <div class="project-meta">
+                ${money(p.budget_inr)} &nbsp; | &nbsp;
+                Client: ${escapeHTML(p.client_name || "Client")} &nbsp; | &nbsp;
+                ${Number(p.application_count || 0)} application(s)
+            </div>
+
+            ${skillMatchLine(p.skills)}
+
+            <div class="project-details" id="details-${id}">
+                <p><strong>Description:</strong> ${escapeHTML(p.description || "Not provided")}</p>
+                <p><strong>Skills:</strong> ${escapeHTML(p.skills || "Not specified")}</p>
+                <p><strong>Deadline:</strong> ${escapeHTML(p.deadline || "Not specified")}</p>
+                <p><strong>Posted:</strong> ${formatDate(p.created_at)}</p>
+            </div>
+
+            ${applied
+                ? `<div class="actions">${statusBadge(applied.status)} <span style="color:#718096;font-size:13px">You applied to this project.</span></div>`
+                : `
+                <div class="actions">
+                    <button class="primary-btn" onclick="toggle('apply-${id}')">Apply with my profile</button>
+                </div>
+                <form class="inline-form project-details" id="apply-${id}" onsubmit="applyToProject(event, ${id})">
+                    ${(myProfile?.profile_complete || DEMO_MODE) ? `
+                    <p class="apply-note">The client will see your headline, skills, rating, completed jobs and past reviews.</p>
+                    <div class="field">
+                        <label>Your price (₹) <span class="hint">optional</span></label>
+                        <input type="number" id="bid-${id}" min="1" step="0.01" placeholder="Leave empty to accept ${money(p.budget_inr)}">
+                    </div>
+                    <button type="submit" class="primary-btn">Confirm Application</button>` : `
+                    <p class="apply-note warn-note">Complete your profile first (headline and skills). Clients decide based on it.</p>
+                    <button type="button" class="primary-btn" onclick="showSection('profile', document.querySelectorAll('.nav button')[4])">Complete my profile →</button>`}
+                </form>
+            `}
+        </div>`;
+    }).join("");
+}
+
+function toggle(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("show");
+}
+
+async function applyToProject(event, id) {
+    event.preventDefault();
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+
+    const bid = document.getElementById("bid-" + id).value;
+
+    try {
+        if (DEMO_MODE && !myProfile?.profile_complete) {
+            const d = withDemo(myProfile);
+            await api("/freelancers/me/profile", {
+                method: "PUT",
+                body: JSON.stringify({
+                    headline: d.headline, skills: d.skills, bio: d.bio,
+                    experience_years: d.experience_years, hourly_rate_inr: d.hourly_rate_inr,
+                    location: d.location, portfolio_url: d.portfolio_url,
+                    github_url: d.github_url, linkedin_url: d.linkedin_url
+                })
+            });
+        }
+
+        const result = await api(`/projects/${id}/apply`, {
+            method: "POST",
+            body: JSON.stringify({ proposed_budget: bid ? Number(bid) : null })
+        });
+
+        showMessage(result.message || "Applied!");
+        await loadDashboard();
+
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+// SKILL MATCH (your skills vs project requirements)
+function splitSkills(text) {
+    return String(text || "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+}
+
+function skillMatchLine(projectSkills) {
+    const wanted = splitSkills(projectSkills);
+    const mine = withDemo(myProfile);
+    if (!wanted.length || !mine?.skills) return "";
+    const have = splitSkills(mine.skills).map(s => s.toLowerCase());
+    const hit = wanted.filter(s => have.includes(s.toLowerCase()));
+    return `<div class="match-line">
+        <span class="match-score ${hit.length === wanted.length ? "full" : ""}">Your skill match ${hit.length}/${wanted.length}</span>
+        ${wanted.map(s => `<span class="chip ${have.includes(s.toLowerCase()) ? "match" : ""}">${escapeHTML(s)}</span>`).join("")}
+    </div>`;
+}
+
+// MY PROFILE
+function stars(value, size = 14) {
+    const v = Math.round(Number(value) || 0);
+    return `<span class="stars" style="font-size:${size}px">${"★".repeat(v)}<span class="stars-off">${"★".repeat(5 - v)}</span></span>`;
+}
+
+function initials(name) {
+    return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+}
+
+function renderProfile() {
+    const real = myProfile;
+    if (!real) return;
+    const f = withDemo(real);
+
+    // fill the form once (don't overwrite what the user is typing)
+    const form = document.getElementById("profileForm");
+    if (!form.dataset.filled) {
+        // In demo mode an empty profile is pre-filled with the sample values, so one click on Save makes it real
+        const src = real.profile_complete ? real : f;
+        document.getElementById("pf-headline").value = src.headline || "";
+        document.getElementById("pf-skills").value = src.skills || "";
+        document.getElementById("pf-bio").value = src.bio || "";
+        document.getElementById("pf-experience").value = src.experience_years ?? "";
+        document.getElementById("pf-rate").value = src.hourly_rate_inr ? Number(src.hourly_rate_inr) : "";
+        document.getElementById("pf-location").value = src.location || "";
+        document.getElementById("pf-portfolio").value = src.portfolio_url || "";
+        document.getElementById("pf-github").value = src.github_url || "";
+        document.getElementById("pf-linkedin").value = src.linkedin_url || "";
+        form.dataset.filled = "1";
+    }
+
+    document.getElementById("profileBanner").innerHTML = (real.profile_complete || DEMO_MODE) ? "" : `
+        <div class="message error" style="display:block">
+            ⚠️ Your profile is incomplete. Add a headline and skills to start applying for projects.
+        </div>`;
+
+    const s = f.stats || {};
+    const links = [["🌐 Portfolio", f.portfolio_url], ["💻 GitHub", f.github_url], ["💼 LinkedIn", f.linkedin_url]]
+        .filter(([, u]) => u)
+        .map(([l, u]) => `<a class="link" href="${escapeHTML(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join(" &nbsp; ");
+
+    document.getElementById("profilePreview").innerHTML = `
+        <div class="preview-top">
+            <div class="avatar">${escapeHTML(initials(f.name))}</div>
+            <div>
+                <div style="font-weight:bold;font-size:17px">${escapeHTML(f.name)}
+                    ${f.wallet_verified ? `<span class="verified">✔ Wallet verified</span>` : `<span class="unverified">Wallet not linked</span>`}
+                </div>
+                <div style="color:#47566b;font-size:14px;margin-top:3px">${escapeHTML(f.headline || "Add a headline")}</div>
+                <div style="margin-top:6px;font-size:14px">
+                    ${s.review_count ? `${stars(s.avg_rating)} <b>${s.avg_rating}</b> <span class="muted">(${s.review_count} reviews)</span>` : `<span class="new-badge">New on VeriFlow</span>`}
+                </div>
+            </div>
+        </div>
+
+        <div class="metrics">
+            <div><b>${s.completed || 0}</b><span>Jobs completed</span></div>
+            <div><b>${s.success_rate == null ? "—" : s.success_rate + "%"}</b><span>Success rate</span></div>
+            <div><b>${f.experience_years == null ? "—" : f.experience_years + " yrs"}</b><span>Experience</span></div>
+            <div><b>${s.earned_eth ? s.earned_eth + " ETH" : "—"}</b><span>Earned</span></div>
+        </div>
+
+        ${f.skills ? `<div class="chips">${splitSkills(f.skills).map(x => `<span class="chip">${escapeHTML(x)}</span>`).join("")}</div>` : ""}
+        ${links ? `<div style="margin:10px 0;font-size:13px">${links}</div>` : ""}
+
+        <div class="block-title">Reviews from clients (${(f.reviews || []).length})</div>
+        ${(f.reviews || []).length ? f.reviews.map(r => `
+            <div class="review">
+                <div>${stars(r.rating, 13)} <span class="muted">· ${escapeHTML(r.project_title)}</span></div>
+                ${r.comment ? `<p>“${escapeHTML(r.comment)}”</p>` : ""}
+                <div class="muted" style="font-size:12px">— ${escapeHTML(r.client_name)}, ${formatDate(r.created_at)}</div>
+            </div>`).join("") : `<div class="empty" style="padding:18px">Complete projects to collect reviews. Clients rate you after releasing payment.</div>`}
+    `;
+}
+
+async function saveProfile(event) {
+    event.preventDefault();
+    const button = document.getElementById("saveProfileBtn");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    const val = id => document.getElementById(id).value.trim();
+
+    try {
+        const result = await api("/freelancers/me/profile", {
+            method: "PUT",
+            body: JSON.stringify({
+                headline: val("pf-headline"),
+                skills: val("pf-skills"),
+                bio: val("pf-bio"),
+                experience_years: val("pf-experience") === "" ? null : Number(val("pf-experience")),
+                hourly_rate_inr: val("pf-rate") === "" ? null : Number(val("pf-rate")),
+                location: val("pf-location"),
+                portfolio_url: val("pf-portfolio"),
+                github_url: val("pf-github"),
+                linkedin_url: val("pf-linkedin")
+            })
+        });
+        showMessage(result.message || "Profile saved.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save Profile";
+    }
+}
+
+// MY APPLICATIONS
+function renderApplications() {
+    const box = document.getElementById("applicationList");
+
+    if (!applications.length) {
+        box.innerHTML = `<div class="empty">You haven't applied to any projects yet.</div>`;
+        return;
+    }
+
+    box.innerHTML = applications.map(a => `
+        <div class="application-card">
+            <div class="project-heading">
+                <h3>${escapeHTML(a.project_title || "Project")}</h3>
+                ${statusBadge(a.status)}
+            </div>
+            <p><strong>Your price:</strong>
+                ${a.proposed_budget == null ? "Accepted the project budget" : money(a.proposed_budget)}
+            </p>
+            <p><strong>Status:</strong> ${
+                a.status === "accepted" ? "🎉 You were hired! See My Work." :
+                a.status === "rejected" ? "The client chose another freelancer." :
+                "The client is reviewing your profile."}
+            </p>
+            <p><strong>Applied:</strong> ${formatDate(a.created_at)}</p>
+        </div>
+    `).join("");
+}
+
+// MY WORK
+function workStage(p) {
+    if (p.status === "assigned") return currentUser.wallet_address
+        ? "You were selected! Waiting for the client to lock the payment in escrow."
+        : "You were selected! Connect MetaMask (sidebar) so the client can fund escrow to your wallet.";
+    if (p.status === "funded" && (!p.work_status || p.work_status === "not_started")) return "Escrow funded — you can start work.";
+    if (p.status === "funded" && p.work_status === "in_progress") return "In progress — submit your delivery when ready.";
+    if (p.status === "funded" && p.work_status === "submitted") return "Submitted — waiting for the client to release payment.";
+    if (p.status === "completed") return "Completed — payment released.";
+    if (p.status === "funded" && p.work_status === "revision_requested") return `Changes requested — fix and resubmit${p.revision_due ? " by " + formatDate(p.revision_due) : ""}. Payment stays locked until the client approves.`;
+    if (p.status === "disputed") return "In dispute — respond with your side and evidence. The admin will decide.";
+    if (p.status === "refunded") return "Refunded to the client after dispute.";
+    return "";
+}
+
+function renderWork() {
+    const box = document.getElementById("workList");
+    const list = myWork();
+
+    if (!list.length) {
+        box.innerHTML = `<div class="empty">No projects assigned to you yet. Apply to open projects to get started.</div>`;
+        return;
+    }
+
+    box.innerHTML = list.map(p => {
+        const id = Number(p.id);
+        const funded = p.status === "funded";
+        const canStart = funded && (!p.work_status || p.work_status === "not_started");
+        const isRevision = funded && p.work_status === "revision_requested";
+        const canSubmit = funded && (p.work_status === "in_progress" || isRevision);
+        const canDispute = funded;
+
+        return `
+        <div class="project-card">
+            <div class="project-heading">
+                <h3>${escapeHTML(p.title)}</h3>
+                ${statusBadge(p.status)}
+            </div>
+
+            <div class="project-meta">
+                ${money(p.budget_inr)} &nbsp; | &nbsp;
+                Client: ${escapeHTML(p.client_name || "Client")} &nbsp; | &nbsp;
+                Deadline: ${escapeHTML(p.deadline || "Not specified")}
+            </div>
+
+            <p style="margin-top:12px;color:#47566b"><strong>Stage:</strong> ${escapeHTML(workStage(p))}</p>
+
+            <div class="project-details show" style="border-top:none;margin-top:6px;padding-top:0">
+                <p><strong>Locked in escrow:</strong> ${p.escrow_eth ? escapeHTML(p.escrow_eth) + " ETH 🔒" : "Not funded yet"}</p>
+                <p><strong>Escrow transaction:</strong> ${txLink(p.escrow_tx)}</p>
+                ${p.work_link ? `<p><strong>Your delivery:</strong> <a class="link" href="${escapeHTML(p.work_link)}" target="_blank" rel="noopener">Open ↗</a></p>` : ""}
+                ${p.release_tx ? `<p><strong>Payment released:</strong> ${txLink(p.release_tx)}</p>` : ""}
+                ${p.dispute_reason ? `<p><strong>Dispute reason:</strong> ${escapeHTML(p.dispute_reason)}</p>` : ""}
+            </div>
+
+            ${isRevision ? `
+            <div class="callout info">
+                <b>${/Admin decision|Rework ordered/i.test(p.resolution_note || "") && !p.resolution_outcome ? "🔧 Rework ordered by admin" : "✏️ Changes requested by client"}${p.revision_due ? " · due " + formatDate(p.revision_due) : ""}</b>
+                ${escapeHTML(p.revision_notes || "")}
+            </div>` : ""}
+
+            ${p.status === "disputed" ? `
+            <div class="callout warn">
+                <b>⚖️ ${p.disputed_by === "freelancer" ? "You raised a dispute" : "The client raised a dispute"}</b>
+                ${freelancerDisputeLine(p)}
+            </div>` : ""}
+
+            <div class="actions">
+                ${canStart ? `<button class="primary-btn" onclick="startWork(${id}, this)">Start Work</button>` : ""}
+                ${canSubmit ? `<button class="primary-btn" onclick="toggle('submit-${id}')">${isRevision ? "Submit Revised Work" : "Submit Work"}</button>` : ""}
+                ${canDispute ? `<button class="danger-btn" onclick="toggle('dispute-${id}')">Raise Dispute</button>` : ""}
+            </div>
+
+            ${canSubmit ? `
+            <form class="inline-form project-details" id="submit-${id}" onsubmit="submitWork(event, ${id})">
+                <div class="field">
+                    <label>Delivery Link * (GitHub, Drive, website...)</label>
+                    <input type="url" id="link-${id}" required placeholder="https://...">
+                </div>
+                <div class="field">
+                    <label>Notes for the client</label>
+                    <textarea id="notes-${id}" maxlength="2000" placeholder="What you delivered, how to test it..."></textarea>
+                </div>
+                <button type="submit" class="primary-btn">${isRevision ? "Submit Revision" : "Submit Delivery"}</button>
+            </form>` : ""}
+
+            ${["assigned", "funded", "disputed", "completed", "refunded"].includes(p.status)
+                ? threadBox(id, `💬 Discussion with client${Number(p.message_count) ? " (" + Number(p.message_count) + ")" : ""}`, p.status === "disputed")
+                : ""}
+
+            ${canDispute ? `
+            <form class="inline-form project-details" id="dispute-${id}" onsubmit="raiseDispute(event, ${id})">
+                <div class="field">
+                    <label>Reason for dispute *</label>
+                    <textarea id="reason-${id}" minlength="10" maxlength="2000" required
+                        placeholder="Explain the problem clearly. An admin will review it."></textarea>
+                </div>
+                <button type="submit" class="danger-btn">Send Dispute</button>
+            </form>` : ""}
+        </div>`;
+    }).join("");
+
+    list.filter(p => p.status === "disputed").forEach(p => loadThread(Number(p.id)));
+}
+
+function freelancerDisputeLine(p) {
+    const iReplied = Number(p.freelancer_replies) > 0;
+    const left = hoursLeft(p.disputed_at, 48);
+    if (p.disputed_by === "freelancer") {
+        return "The admin is reviewing. Add any evidence in the discussion below. Payment stays locked until the decision.";
+    }
+    if (iReplied) return "You have responded. The admin will decide: rework, pay you, or refund the client.";
+    return `<b style="display:inline">Respond below${left !== null && left > 0 ? ` within ${left}h` : ""}</b> with your side and evidence (GitHub commits, screenshots, demo video). If you don't respond, the admin may refund the client.`;
+}
+
+async function startWork(id, button) {
+    button.disabled = true;
+    try {
+        await api(`/projects/${id}/start`, { method: "POST", body: JSON.stringify({}) });
+        showMessage("Work started. Good luck!");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+async function submitWork(event, id) {
+    event.preventDefault();
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+
+    try {
+        await api(`/projects/${id}/submit`, {
+            method: "POST",
+            body: JSON.stringify({
+                work_link: document.getElementById("link-" + id).value.trim(),
+                work_notes: document.getElementById("notes-" + id).value.trim()
+            })
+        });
+        showMessage("Work submitted! The client will review it.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+async function raiseDispute(event, id) {
+    event.preventDefault();
+    if (!confirm("Raise a dispute on this project? An admin will review it.")) return;
+
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+
+    try {
+        await api(`/projects/${id}/dispute`, {
+            method: "POST",
+            body: JSON.stringify({ reason: document.getElementById("reason-" + id).value.trim() })
+        });
+        showMessage("Dispute raised. An admin will review it.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+// CONNECT METAMASK (freelancers need a linked wallet to receive escrow payments)
+async function connectWallet() {
+
+    if (!window.ethereum) {
+        showMessage("MetaMask is not installed. Please install the MetaMask extension.", "error");
+        return;
+    }
+
+    try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const address = accounts[0];
+
+        const chain = await window.ethereum.request({ method: "eth_chainId" });
+        if (chain !== "0xaa36a7") {
+            showMessage("Please switch MetaMask to Sepolia test network.", "error");
+            return;
+        }
+
+        const message = `Link this wallet to VeriFlow account #${currentUser.id}`;
+        const signature = await window.ethereum.request({
+            method: "personal_sign",
+            params: [message, address]
+        });
+
+        await api("/auth/wallet", {
+            method: "PATCH",
+            body: JSON.stringify({ wallet_address: address, signature })
+        });
+
+        walletAddress = address;
+        currentUser.wallet_address = address;
+        updateWalletUI();
+        showMessage("MetaMask wallet linked successfully!");
+        renderWork();
+
+    } catch (error) {
+        showMessage(error.message || "Wallet connection failed.", "error");
+    }
+}
+
+function updateWalletUI() {
+    document.getElementById("walletAddress").textContent =
+        walletAddress.slice(0, 8) + "..." + walletAddress.slice(-6);
+    document.getElementById("walletButton").textContent = "Wallet Connected";
+}
+
+if (window.ethereum) {
+    window.ethereum.on("accountsChanged", accounts => {
+        if (!accounts.length) {
+            walletAddress = "";
+            document.getElementById("walletAddress").textContent = "Not connected";
+            document.getElementById("walletButton").textContent = "Connect MetaMask";
+        } else if (walletAddress && accounts[0].toLowerCase() !== walletAddress.toLowerCase()) {
+            showMessage("Wallet account changed. Reconnect to link the new account.", "error");
+        }
+    });
+}
+
+// LOGOUT
+async function logout() {
+    try {
+        await api("/auth/logout", { method: "POST" });
+    } catch (error) {
+        console.error("Logout:", error.message);
+    } finally {
+        sessionStorage.removeItem(TAB_SESSION_KEY);
+        window.location.href = "index.html";
+    }
+}
+
+// ESCAPE HTML
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+// FORMAT DATE
+function formatDate(value) {
+    if (!value) return "Not available";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return escapeHTML(value);
+    return date.toLocaleDateString("en-IN");
+}
+
+// START
+init();
+</script>
+
+</body>
+</html>

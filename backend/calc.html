@@ -1,0 +1,34 @@
+
+<html>
+<head>
+<style>
+body{text-align:center;background:#f0f2f5;font-family:Arial}
+div{background:white;width:300px;padding:20px;margin:100px auto;border-radius:15px;box-shadow:0 0 10px gray}
+input,select,button{padding:10px;margin:8px;width:85%}
+button{background:#0780d7;color:white;border:0}
+p{color:green;font-weight:bold}
+</style>
+</head>
+<body>
+<div>
+<h2>Simple Calculator</h2>
+<input id="a" placeholder="First number">
+<select id="o">
+<option>+</option><option>-</option>
+<option>*</option><option>/</option>
+</select>
+<input id="b" placeholder="Second number">
+<button onclick="cal()">Calculate</button>
+<p id="r"></p>
+</div>
+<script>
+function cal(){
+let a=+document.getElementById("a").value;
+let b=+document.getElementById("b").value;
+let o=document.getElementById("o").value;
+let r=o=="+"?a+b:o=="-"?a-b:o=="*"?a*b:b==0?"Cannot divide by zero":a/b;
+document.getElementById("r").innerHTML="Result: "+r;
+}
+</script>
+</body>
+</html>

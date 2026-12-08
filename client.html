@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeriFlow | Client Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6fb;
+    color: #17243b;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #112442;
+    color: white;
+    padding: 22px 17px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 8px 5px 45px;
+}
+
+.logo span {
+    color: #54a8ff;
+}
+
+.nav-title {
+    font-size: 11px;
+    color: #9bb0ca;
+    margin: 0 12px 15px;
+}
+
+.nav button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: white;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    margin-bottom: 7px;
+}
+
+.nav button:hover,
+.nav button.active {
+    background: #2862e9;
+}
+
+.wallet-box {
+    margin-top: auto;
+    padding: 15px;
+    background: #1c385e;
+    border-radius: 13px;
+    font-size: 13px;
+}
+
+.wallet-box p {
+    margin: 10px 0;
+    color: #b8d3f5;
+    word-break: break-all;
+}
+
+.wallet-box button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: #3264ed;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.logout {
+    margin-top: 12px;
+    background: #263e60 !important;
+}
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 25px 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.topbar h2 {
+    font-size: 21px;
+}
+
+.user-label {
+    background: #dce9ff;
+    color: #2056c9;
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.hero {
+    background: linear-gradient(110deg, #2862ed, #5726b9);
+    padding: 32px;
+    border-radius: 17px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card,
+.panel {
+    background: white;
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: 0 4px 15px rgba(20, 40, 70, .05);
+}
+
+.stat-card p {
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 13px;
+}
+
+.stat-card h2 {
+    font-size: 29px;
+}
+
+.panel {
+    margin-bottom: 22px;
+}
+
+.panel h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5deea;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus,
+.field textarea:focus {
+    border-color: #3264ed;
+}
+
+.field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.primary-btn {
+    background: #2862ed;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background: #194ecb;
+}
+
+.secondary-btn {
+    background: #e8efff;
+    color: #2455c5;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.project-card {
+    border: 1px solid #e0e7f0;
+    border-radius: 12px;
+    padding: 19px;
+    margin-bottom: 14px;
+    background: white;
+}
+
+.project-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.project-heading h3 {
+    font-size: 17px;
+}
+
+.project-meta {
+    margin-top: 12px;
+    color: #728096;
+    font-size: 13px;
+}
+
+.project-details {
+    display: none;
+    border-top: 1px solid #e7edf5;
+    margin-top: 17px;
+    padding-top: 17px;
+    line-height: 1.8;
+    color: #47566b;
+}
+
+.project-details.show {
+    display: block;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #e4f7eb;
+    color: #188447;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.application-card {
+    border: 1px solid #e0e7f0;
+    padding: 17px;
+    border-radius: 11px;
+    margin-bottom: 13px;
+}
+
+.application-card p {
+    margin-top: 9px;
+    color: #66758a;
+    line-height: 1.6;
+}
+
+.empty {
+    text-align: center;
+    color: #8793a5;
+    background: #f8fafc;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    display: none;
+}
+
+.message.error {
+    display: block;
+    background: #ffeded;
+    color: #b42318;
+}
+
+.message.success {
+    display: block;
+    background: #e3f8eb;
+    color: #147a3d;
+}
+
+@media(max-width: 950px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        width: 75px;
+        padding: 12px 7px;
+    }
+
+    .logo {
+        font-size: 17px;
+        margin: 10px 0 30px;
+    }
+
+    .nav-title,
+    .nav button span,
+    .wallet-box p,
+    .wallet-box strong {
+        display: none;
+    }
+
+    .nav button {
+        text-align: center;
+        font-size: 20px;
+        padding: 13px 5px;
+    }
+
+    .wallet-box {
+        padding: 8px;
+    }
+
+    .wallet-box button {
+        font-size: 10px;
+        padding: 8px 3px;
+    }
+
+    .main {
+        margin-left: 75px;
+        width: calc(100% - 75px);
+        padding: 15px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .hero h1 {
+        font-size: 23px;
+    }
+}
+
+/* Escrow workflow additions */
+.status.open { background:#dbeafe; color:#1d4ed8; }
+.status.assigned { background:#ede9fe; color:#5b21b6; }
+.status.funded, .status.completed, .status.accepted { background:#e4f7eb; color:#188447; }
+.status.disputed, .status.pending { background:#fff1e0; color:#9a3412; }
+.status.cancelled, .status.refunded, .status.rejected { background:#ffeded; color:#b42318; }
+.stage { margin-top:10px; color:#47566b; font-size:14px; line-height:1.6; }
+.warn { color:#b45309; font-size:13px; }
+.delivery { margin-top:12px; padding:12px 14px; background:#f3f8ff; border-radius:10px; font-size:14px; line-height:1.7; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.danger-btn { background:#ffeded; color:#b42318; border:none; border-radius:8px; padding:10px 15px; font-weight:bold; cursor:pointer; }
+.inline-form { margin-top:15px; padding-top:15px; border-top:1px solid #e7edf5; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+a.link { color:#2455c5; }
+.project-card.clickable { cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+.project-card.clickable:hover { border-color:#3264ed; box-shadow:0 4px 14px rgba(40,98,237,.12); }
+.filter-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#f3f8ff; padding:10px 14px; border-radius:10px; margin-bottom:14px; font-size:14px; color:#2455c5; }
+
+/* Professional applicant cards */
+.applicant-card { border:1px solid #e0e7f0; border-radius:14px; padding:20px; margin-bottom:16px; background:#fff; }
+.applicant-top { display:flex; gap:14px; align-items:flex-start; }
+.avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#2862ed,#5726b9); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; flex-shrink:0; }
+.avatar.big { width:68px; height:68px; font-size:24px; }
+.applicant-main { flex:1; min-width:0; }
+.applicant-name { font-size:17px; font-weight:bold; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.headline { color:#47566b; margin-top:3px; font-size:14px; }
+.rating-line { margin-top:6px; font-size:14px; display:flex; align-items:center; gap:5px; }
+.applicant-side { text-align:right; flex-shrink:0; }
+.bid { font-weight:bold; margin-top:8px; font-size:14px; }
+.stars { color:#f5a524; letter-spacing:1px; }
+.stars-off { color:#d7dee8; }
+.verified { background:#e4f7eb; color:#188447; font-size:11px; padding:3px 8px; border-radius:12px; font-weight:bold; }
+.new-badge { background:#eef2ff; color:#4338ca; font-size:12px; padding:3px 9px; border-radius:12px; font-weight:bold; }
+.metrics { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:16px 0; }
+.metrics div { background:#f6f9fd; border-radius:10px; padding:10px; text-align:center; }
+.metrics b { display:block; font-size:17px; color:#17243b; }
+.metrics span { font-size:11px; color:#718096; }
+.skills-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; }
+.chip { background:#eef2f7; color:#47566b; padding:5px 10px; border-radius:14px; font-size:12px; }
+.chip.match { background:#e4f7eb; color:#188447; font-weight:bold; }
+.match-score { background:#fff1e0; color:#9a3412; padding:5px 10px; border-radius:14px; font-size:12px; font-weight:bold; }
+.match-score.full { background:#188447; color:#fff; }
+.reviews-block { border-top:1px solid #eef2f7; padding-top:12px; }
+.empty-reviews { color:#8793a5; font-size:13px; }
+.block-title { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:#8793a5; font-weight:bold; margin:6px 0 8px; }
+.review { background:#fbfcfe; border:1px solid #eef2f7; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:14px; }
+.review p { margin:5px 0; color:#334155; line-height:1.5; }
+.review-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.muted-text { color:#8793a5; }
+.small-text { font-size:12px; }
+.applicant-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid #eef2f7; }
+.links { display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:13px; }
+.profile-link { color:#2455c5; text-decoration:none; font-weight:bold; }
+.bio { color:#47566b; line-height:1.7; margin-bottom:12px; white-space:pre-line; }
+.history-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eef2f7; font-size:14px; }
+.modal { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+.modal.show { display:flex; }
+.modal-box { background:#fff; width:100%; max-width:720px; max-height:90vh; overflow-y:auto; border-radius:16px; padding:24px; }
+.modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.star-picker { display:flex; gap:4px; }
+.star-btn { background:none; border:none; font-size:30px; color:#d7dee8; cursor:pointer; padding:0 2px; }
+.star-btn.on, .star-btn:hover { color:#f5a524; }
+@media(max-width: 950px) { .metrics { grid-template-columns:repeat(3,1fr); } }
+@media(max-width: 650px) { .metrics { grid-template-columns:repeat(2,1fr); } .applicant-top { flex-wrap:wrap; } .applicant-side { text-align:left; } }
+
+/* Discussion thread */
+.thread-wrap { margin-top:14px; }
+.thread-toggle { background:#f1f5ff; color:#2455c5; border:1px solid #dbe5ff; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer; font-size:13px; }
+.thread { margin-top:10px; border:1px solid #e3e9f2; border-radius:12px; background:#fbfcfe; overflow:hidden; }
+.thread-list { max-height:360px; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.thread-empty { color:#8793a5; font-size:13px; padding:14px; text-align:center; }
+.msg { max-width:85%; background:#fff; border:1px solid #e6ebf2; border-radius:12px; padding:9px 12px; font-size:14px; align-self:flex-start; }
+.msg.mine { align-self:flex-end; background:#eef4ff; border-color:#d7e3ff; }
+.msg.admin { background:#fff8eb; border-color:#fde2b8; }
+.msg.event { border-left:4px solid #94a3b8; }
+.msg.event.client { border-left-color:#2862ed; }
+.msg.event.freelancer { border-left-color:#7c3aed; }
+.msg.event.admin { border-left-color:#d97706; }
+.msg-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:4px; }
+.msg-time { color:#94a3b8; margin-left:auto; }
+.msg-body { color:#334155; line-height:1.55; white-space:pre-line; word-break:break-word; }
+.msg-body a { color:#2455c5; }
+.role-tag { font-size:10px; font-weight:bold; padding:2px 7px; border-radius:10px; background:#eef2f7; color:#475569; text-transform:uppercase; }
+.role-tag.client { background:#dbeafe; color:#1d4ed8; }
+.role-tag.freelancer { background:#ede9fe; color:#5b21b6; }
+.role-tag.admin { background:#fef3c7; color:#92400e; }
+.kind-tag { font-size:11px; font-weight:bold; color:#475569; }
+.thread-form { display:flex; gap:8px; padding:10px; border-top:1px solid #e3e9f2; background:#fff; }
+.thread-form textarea { flex:1; min-height:44px; max-height:140px; resize:vertical; padding:10px; border:1px solid #d5deea; border-radius:9px; font:inherit; font-size:14px; outline:none; }
+.thread-form textarea:focus { border-color:#3264ed; }
+.thread-send { background:#2862ed; color:#fff; border:none; border-radius:9px; padding:0 18px; font-weight:bold; cursor:pointer; }
+.thread-send:disabled { opacity:.55; }
+.callout { margin-top:12px; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.6; }
+.callout.warn { background:#fff7ed; border:1px solid #fed7aa; color:#7c2d12; }
+.callout.info { background:#f0f6ff; border:1px solid #d6e4ff; color:#1e3a8a; }
+.callout b { display:block; margin-bottom:3px; }
+.secondary-action { background:#fff7ed; color:#9a3412; border:none; border-radius:8px; padding:10px 15px; font-weight:bold; cursor:pointer; }
+.nav-badge { background:#ef4444; color:#fff; border-radius:10px; font-size:11px; padding:1px 7px; margin-left:6px; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">V <span>VeriFlow</span></div>
+
+    <div class="nav-title">CLIENT WORKSPACE</div>
+
+    <div class="nav">
+        <button class="active" onclick="showSection('overview',this)">📊 <span>Overview</span></button>
+        <button onclick="showSection('projects',this)">📁 <span>My Projects</span><span class="nav-badge" id="projectsBadge" style="display:none"></span></button>
+        <button onclick="showSection('create',this)">➕ <span>Post Project</span></button>
+        <button onclick="applicationFilter = null; showSection('applications',this)">👥 <span>Applications</span></button>
+    </div>
+
+    <div class="wallet-box">
+        <strong>🦊 Ethereum Wallet</strong>
+        <p id="walletAddress">Not connected</p>
+        <button id="walletButton" onclick="connectWallet()">Connect MetaMask</button>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h2>VeriFlow Client Workspace</h2>
+        <div class="user-label" id="clientName">CLIENT</div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section active">
+
+        <div class="hero">
+            <h1>Welcome to VeriFlow 👋</h1>
+            <p>
+                Manage your projects, find skilled freelancers and
+                keep track of your work securely through VeriFlow.
+            </p>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Total Projects</p>
+                <h2 id="totalProjects">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Open Projects</p>
+                <h2 id="openProjects">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Applications</p>
+                <h2 id="totalApplications">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Funded Projects</p>
+                <h2 id="fundedProjects">0</h2>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h2>Recent Projects</h2>
+            <div id="recentProjects">
+                <div class="empty">Loading projects...</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- MY PROJECTS -->
+    <section id="projects" class="section">
+
+        <div class="panel">
+            <h2>📁 My Projects</h2>
+            <p style="color:#718096;margin-bottom:20px">
+                Projects posted using your client account.
+            </p>
+
+            <div id="projectList">
+                <div class="empty">Loading projects...</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- CREATE PROJECT -->
+    <section id="create" class="section">
+
+        <div class="panel">
+            <h2>➕ Post a New Project</h2>
+
+            <form id="projectForm">
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label>Project Title *</label>
+                        <input
+                            type="text"
+                            id="title"
+                            maxlength="120"
+                            placeholder="Enter project title"
+                            required>
+                    </div>
+
+                    <div class="field full">
+                        <label>Project Description *</label>
+                        <textarea
+                            id="description"
+                            maxlength="3000"
+                            placeholder="Explain your project requirements..."
+                            required></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <label>Required Skills</label>
+                        <input
+                            type="text"
+                            id="skills"
+                            maxlength="300"
+                            placeholder="HTML, CSS, JavaScript, React...">
+                    </div>
+
+                    <div class="field">
+                        <label>Budget (₹) *</label>
+                        <input
+                            type="number"
+                            id="budget"
+                            min="1"
+                            step="0.01"
+                            placeholder="Enter budget"
+                            required>
+                    </div>
+
+                    <div class="field">
+                        <label>Deadline</label>
+                        <input type="date" id="deadline">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-btn" id="postButton">
+                    Publish Project
+                </button>
+
+            </form>
+        </div>
+
+    </section>
+
+    <!-- APPLICATIONS -->
+    <section id="applications" class="section">
+
+        <div class="panel">
+            <h2>👥 Applicants</h2>
+
+            <p style="color:#718096;margin-bottom:20px">
+                Compare freelancers by rating, past client reviews, completed jobs and skill match, then hire the best fit.
+            </p>
+
+            <div id="applicationList">
+                <div class="empty">Loading applications...</div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+</div>
+
+<!-- FREELANCER PROFILE MODAL -->
+<div class="modal" id="profileModal" onclick="if (event.target === this) closeProfile()">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2>Freelancer profile</h2>
+            <button class="secondary-btn" onclick="closeProfile()">✕</button>
+        </div>
+        <div id="profileBody"></div>
+    </div>
+</div>
+
+<script>
+// ===================== DEMO MODE (for presentations) =====================
+// true  = freelancers without a profile/reviews show a realistic sample profile
+// false = show only real data from the database
+const DEMO_MODE = true;
+
+const DEMO_PROFILES = [
+    {
+        headline: "Full Stack Developer (React, Node.js, MySQL)",
+        skills: "React, Node.js, MySQL, JavaScript, PHP, HTML, CSS",
+        bio: "Full stack developer who builds fast, secure web applications end to end — from database design to polished React interfaces. I share daily progress updates and deliver on time.",
+        experience_years: 4, hourly_rate_inr: 600, location: "Bengaluru, India", slug: "dev",
+        stats: { completed: 12, success_rate: 96, earned_eth: 0.0342, avg_rating: 4.8, review_count: 12, disputes: 0, active: 1 }
+    },
+    {
+        headline: "Frontend Developer & UI Designer",
+        skills: "HTML, CSS, JavaScript, Bootstrap, React, Figma, PHP",
+        bio: "Frontend developer focused on clean, responsive and accessible websites. I turn ideas into pixel-perfect pages that load fast on every device.",
+        experience_years: 3, hourly_rate_inr: 450, location: "Mysuru, India", slug: "ui",
+        stats: { completed: 9, success_rate: 100, earned_eth: 0.0187, avg_rating: 4.7, review_count: 9, disputes: 0, active: 0 }
+    },
+    {
+        headline: "PHP & MySQL Web Application Developer",
+        skills: "PHP, MySQL, JavaScript, HTML, CSS, Laravel",
+        bio: "I build reliable database-driven web apps — portals, dashboards and management systems — with clean, well-documented code.",
+        experience_years: 5, hourly_rate_inr: 550, location: "Hyderabad, India", slug: "web",
+        stats: { completed: 15, success_rate: 94, earned_eth: 0.0415, avg_rating: 4.9, review_count: 15, disputes: 0, active: 1 }
+    },
+    {
+        headline: "MERN Stack Developer",
+        skills: "MongoDB, Express, React, Node.js, JavaScript, MySQL, HTML, CSS",
+        bio: "MERN developer who loves turning complex requirements into simple, fast apps. Strong focus on testing, performance and clear communication.",
+        experience_years: 3, hourly_rate_inr: 500, location: "Chennai, India", slug: "mern",
+        stats: { completed: 8, success_rate: 100, earned_eth: 0.0221, avg_rating: 4.6, review_count: 8, disputes: 0, active: 1 }
+    }
+];
+
+const DEMO_REVIEWS = [
+    { rating: 5, project_title: "E-commerce Store with Cart & Payments", client_name: "Arjun Mehta", comment: "Excellent work! Delivered the full store before the deadline and explained every module clearly.", days: 12 },
+    { rating: 5, project_title: "Hospital Appointment Booking System", client_name: "Priya Nair", comment: "Very professional. Clean code, great communication, and handled every change request quickly.", days: 34 },
+    { rating: 4, project_title: "Inventory Dashboard for Retail Shop", client_name: "Rahul Verma", comment: "Good quality work. A couple of small revisions were needed but they were fixed the same day.", days: 58 },
+    { rating: 5, project_title: "College Event Registration Portal", client_name: "Sneha Kulkarni", comment: "Smooth experience from start to finish. Our fest registrations went live without a single issue.", days: 81 },
+    { rating: 5, project_title: "Library Management System", client_name: "Vikram Rao", comment: "Delivered exactly what we asked for. Very responsive and easy to work with.", days: 107 },
+    { rating: 5, project_title: "Restaurant Website with Online Ordering", client_name: "Ananya Iyer", comment: "The site looks beautiful and works perfectly on mobile. Highly recommended.", days: 133 },
+    { rating: 4, project_title: "Fitness Tracker Web App", client_name: "Karthik S", comment: "Solid work and good communication. Would hire again.", days: 160 },
+    { rating: 5, project_title: "Online Quiz Platform", client_name: "Meera Joshi", comment: "Built a reliable quiz system with timers and results. Great problem solver.", days: 188 }
+];
+
+const DEMO_BUDGETS = [45000, 38000, 30000, 18000, 25000, 22000, 34000, 28000];
+
+function demoDate(daysAgo) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString();
+}
+
+function demoSeed(f) {
+    // same freelancer → same demo profile every time
+    const key = String(f?.id ?? "") + String(f?.name ?? "");
+    let h = 0;
+    for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return h;
+}
+
+function demoSlug(name) {
+    return String(name || "freelancer").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "freelancer";
+}
+
+// Fills ONLY what is missing. Real profile fields and real reviews always win.
+function withDemo(f) {
+    if (!DEMO_MODE || !f) return f;
+
+    const seed = demoSeed(f);
+    const t = DEMO_PROFILES[seed % DEMO_PROFILES.length];
+    const slug = demoSlug(f.name);
+    const realStats = f.stats || {};
+    const hasRealReviews = Number(realStats.review_count) > 0;
+
+    // rotate reviews so different freelancers show different ones
+    const start = seed % DEMO_REVIEWS.length;
+    const rotated = [...DEMO_REVIEWS.slice(start), ...DEMO_REVIEWS.slice(0, start)];
+    const reviews = rotated.slice(0, 5).map(r => ({ ...r, created_at: demoDate(r.days) }));
+
+    const memberSince = new Date(f.member_since || Date.now());
+    const oldEnough = Date.now() - memberSince.getTime() > 180 * 86400000;
+
+    return {
+        ...f,
+        headline: f.headline || t.headline,
+        skills: f.skills || t.skills,
+        bio: f.bio || t.bio,
+        experience_years: f.experience_years ?? t.experience_years,
+        hourly_rate_inr: f.hourly_rate_inr || t.hourly_rate_inr,
+        location: f.location || t.location,
+        portfolio_url: f.portfolio_url || `https://${slug}.${t.slug}.in`,
+        github_url: f.github_url || `https://github.com/${slug}`,
+        linkedin_url: f.linkedin_url || `https://www.linkedin.com/in/${slug}`,
+        member_since: oldEnough ? f.member_since : demoDate(300 + (seed % 200)),
+        wallet_verified: true,
+        profile_complete: true,
+        stats: hasRealReviews ? realStats : { ...t.stats },
+        recent_reviews: hasRealReviews ? f.recent_reviews : reviews.slice(0, 2),
+        reviews: hasRealReviews ? f.reviews : reviews,
+        completed_projects: (f.completed_projects && f.completed_projects.length)
+            ? f.completed_projects
+            : reviews.map((r, i) => ({
+                title: r.project_title,
+                client_name: r.client_name,
+                budget_inr: DEMO_BUDGETS[i % DEMO_BUDGETS.length],
+                rating: r.rating
+            }))
+    };
+}
+// ========================================================================
+
+// ---------- PROJECT DISCUSSION (client ⇄ freelancer ⇄ admin) ----------
+const ROLE_LABEL = { client: "Client", freelancer: "Freelancer", admin: "Admin" };
+const KIND_LABEL = {
+    dispute: "⚠️ Dispute raised",
+    response: "↩️ Response",
+    revision_request: "✏️ Changes requested",
+    rework_order: "🔧 Rework ordered",
+    submission: "📦 Delivery",
+    decision: "⚖️ Final decision"
+};
+
+function threadMyId() {
+    if (typeof currentUser !== "undefined" && currentUser) return Number(currentUser.id);
+    if (typeof adminUser !== "undefined" && adminUser) return Number(adminUser.id);
+    return null;
+}
+
+function threadEsc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function threadLinkify(escaped) {
+    return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function threadTime(v) {
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function threadBox(projectId, label = "💬 Discussion", open = false) {
+    return `
+        <div class="thread-wrap">
+            <button type="button" class="thread-toggle" onclick="toggleThread(${projectId})">${label}</button>
+            <div class="thread" id="thread-${projectId}" ${open ? "" : 'style="display:none"'}></div>
+        </div>`;
+}
+
+function toggleThread(projectId) {
+    const box = document.getElementById("thread-" + projectId);
+    if (!box) return;
+    const show = box.style.display === "none";
+    box.style.display = show ? "block" : "none";
+    if (show) loadThread(projectId);
+}
+
+async function loadThread(projectId) {
+    const box = document.getElementById("thread-" + projectId);
+    if (!box) return;
+    if (!box.innerHTML.trim()) box.innerHTML = '<div class="thread-empty">Loading...</div>';
+
+    try {
+        const { messages } = await api(`/projects/${projectId}/messages`);
+        const me = threadMyId();
+
+        box.innerHTML = `
+            <div class="thread-list">
+                ${messages.length ? messages.map(m => `
+                    <div class="msg ${threadEsc(m.sender_role)} ${Number(m.sender_id) === me ? "mine" : ""} ${m.kind !== "message" ? "event" : ""}">
+                        <div class="msg-head">
+                            <b>${threadEsc(m.sender_name)}</b>
+                            <span class="role-tag ${threadEsc(m.sender_role)}">${ROLE_LABEL[m.sender_role] || threadEsc(m.sender_role)}</span>
+                            ${KIND_LABEL[m.kind] ? `<span class="kind-tag">${KIND_LABEL[m.kind]}</span>` : ""}
+                            <span class="msg-time">${threadTime(m.created_at)}</span>
+                        </div>
+                        <div class="msg-body">${threadLinkify(threadEsc(m.message))}</div>
+                    </div>`).join("") : '<div class="thread-empty">No messages yet. Start the conversation.</div>'}
+            </div>
+            <form class="thread-form" onsubmit="sendThreadMessage(event, ${projectId})">
+                <textarea id="threadInput-${projectId}" maxlength="2000" required
+                    placeholder="Write a message. Add evidence links: GitHub commits, screenshots, demo video..."></textarea>
+                <button type="submit" class="thread-send">Send</button>
+            </form>`;
+
+        const list = box.querySelector(".thread-list");
+        if (list) list.scrollTop = list.scrollHeight;
+    } catch (error) {
+        box.innerHTML = `<div class="thread-empty">${threadEsc(error.message)}</div>`;
+    }
+}
+
+async function sendThreadMessage(event, projectId) {
+    event.preventDefault();
+    const input = document.getElementById("threadInput-" + projectId);
+    const button = event.target.querySelector("button");
+    const text = input.value.trim();
+    if (!text) return;
+
+    button.disabled = true;
+    try {
+        await api(`/projects/${projectId}/messages`, { method: "POST", body: JSON.stringify({ message: text }) });
+        input.value = "";
+        await loadThread(projectId);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function hoursLeft(fromDate, hours) {
+    const start = new Date(fromDate);
+    if (Number.isNaN(start.getTime())) return null;
+    return Math.round((start.getTime() + hours * 3600000 - Date.now()) / 3600000);
+}
+// ----------------------------------------------------------------------
+
+const API = "http://127.0.0.1:5000/api";
+
+// Separate session token for each browser tab
+const TAB_SESSION_KEY = "veriflow_tab_session";
+
+let currentUser = null;
+let projects = [];
+let applications = [];
+let walletAddress = "";
+let config = null;
+
+// API HELPER
+async function api(path, options = {}) {
+
+    const tabSession = sessionStorage.getItem(TAB_SESSION_KEY);
+
+    const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+    };
+
+    if (tabSession) {
+        headers["x-veriflow-tab-session"] = tabSession;
+    }
+
+    const response = await fetch(API + path, {
+        ...options,
+        credentials: "include",
+        headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+// MESSAGE
+function showMessage(text, type = "success") {
+
+    const box = document.getElementById("message");
+
+    box.textContent = text;
+    box.className = "message " + type;
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+
+    setTimeout(() => {
+        box.className = "message";
+    }, 4500);
+}
+
+// NAVIGATION
+function showSection(sectionId, button) {
+
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.getElementById(sectionId).classList.add("active");
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) button.classList.add("active");
+
+    if (sectionId === "projects") renderProjects();
+    if (sectionId === "applications") renderApplications();
+}
+
+// INITIALIZE
+async function init() {
+
+    try {
+
+        const result = await api("/auth/me");
+
+        currentUser = result.user;
+
+        if (!currentUser || currentUser.role !== "client") {
+
+            showMessage("Please log in using a client account.", "error");
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 1800);
+
+            return;
+        }
+
+        document.getElementById("clientName").textContent =
+            currentUser.name.toUpperCase();
+
+        if (currentUser.wallet_address) {
+            walletAddress = currentUser.wallet_address;
+            updateWalletUI();
+        }
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        showMessage(error.message + " Please log in again.", "error");
+
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 1800);
+    }
+}
+
+// LOAD DASHBOARD
+async function loadDashboard() {
+
+    try {
+
+        const [projectResult, applicationResult, configResult] = await Promise.all([
+            api("/projects"),
+            api("/applications"),
+            config ? Promise.resolve({ ...config }) : api("/config")
+        ]);
+
+        config = configResult;
+        setTimeout(autoSyncEscrows, 0);
+
+        projects = projectResult.projects || [];
+        applications = applicationResult.applications || [];
+
+        updateStats();
+        renderRecentProjects();
+        renderProjects();
+        renderApplications();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+        document.getElementById("projectList").innerHTML =
+            `<div class="empty">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+// UPDATE STATISTICS
+function updateStats() {
+
+    document.getElementById("totalProjects").textContent =
+        projects.length;
+
+    document.getElementById("openProjects").textContent =
+        projects.filter(p => p.status === "open").length;
+
+    document.getElementById("fundedProjects").textContent =
+        projects.filter(p => p.status === "funded").length;
+
+    const needsMe = projects.filter(p =>
+        (p.status === "funded" && p.work_status === "submitted") ||
+        p.status === "assigned" ||
+        (p.status === "disputed" && p.disputed_by !== "client" && !Number(p.client_replies))
+    ).length;
+    const badge = document.getElementById("projectsBadge");
+    badge.textContent = needsMe;
+    badge.style.display = needsMe ? "inline-block" : "none";
+
+    document.getElementById("totalApplications").textContent =
+        applications.length;
+}
+
+// STATUS BADGE
+function statusBadge(status) {
+
+    const value = String(status || "open").toLowerCase();
+
+    return `<span class="status ${escapeHTML(value)}">${escapeHTML(value.toUpperCase())}</span>`;
+}
+
+// RECENT PROJECTS
+function renderRecentProjects() {
+
+    const container = document.getElementById("recentProjects");
+
+    const recent = projects.slice(0, 3);
+
+    if (!recent.length) {
+
+        container.innerHTML =
+            `<div class="empty">No projects yet. Post your first project!</div>`;
+
+        return;
+    }
+
+    container.innerHTML = recent.map(project => {
+        const id = Number(project.id);
+        const pending = applications.filter(a => Number(a.project_id) === id && a.status === "pending").length;
+
+        return `
+        <div class="project-card clickable" onclick="openProject(${id})">
+
+            <div class="project-heading">
+                <h3>${escapeHTML(project.title)}</h3>
+                ${statusBadge(project.status)}
+            </div>
+
+            <div class="project-meta">
+                Budget: ₹${Number(project.budget_inr).toLocaleString("en-IN")}
+                &nbsp; | &nbsp;
+                Applications: ${Number(project.application_count || 0)}
+            </div>
+
+            <div class="actions">
+                <button class="secondary-btn" onclick="event.stopPropagation(); openProject(${id})">View project →</button>
+                ${pending ? `<button class="primary-btn" onclick="event.stopPropagation(); openApplications(${id})">Review ${pending} application(s) →</button>` : ""}
+            </div>
+
+        </div>`;
+    }).join("");
+}
+
+// Jump from Overview to My Projects with this project's details opened
+function openProject(id) {
+    showSection("projects", document.querySelectorAll(".nav button")[1]);
+    const details = document.getElementById("details-" + id);
+    if (details) {
+        details.classList.add("show");
+        details.closest(".project-card").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+}
+
+// Jump to Applications, showing only this project's applications
+let applicationFilter = null;
+
+function openApplications(projectId) {
+    applicationFilter = projectId;
+    showSection("applications", document.querySelectorAll(".nav button")[3]);
+}
+
+// MY PROJECTS
+function money(v) {
+    return "₹" + Number(v || 0).toLocaleString("en-IN");
+}
+
+function ethFor(project) {
+    // same formula as the server: budget ÷ fixed demo rate, 6 decimals
+    return (Number(project.budget_inr) / Number(config?.inr_per_eth || 10000000)).toFixed(6);
+}
+
+function txLink(hash) {
+    return /^0x[0-9a-fA-F]{64}$/.test(String(hash || ""))
+        ? `<a class="link" href="https://sepolia.etherscan.io/tx/${escapeHTML(hash)}" target="_blank" rel="noopener">${escapeHTML(hash.slice(0, 10))}… ↗</a>`
+        : "—";
+}
+
+function projectStage(p) {
+    if (p.status === "open") return "Waiting for freelancer applications.";
+    if (p.status === "assigned") return `Freelancer selected. Fund escrow (${ethFor(p)} ETH) so they can start.`;
+    if (p.status === "funded" && p.work_status === "submitted") return "Work submitted — review it, then approve to release payment or request changes.";
+    if (p.status === "funded" && p.work_status === "revision_requested") return `Changes requested — the freelancer is revising${p.revision_due ? " (due " + formatDate(p.revision_due) + ")" : ""}. Payment stays locked.`;
+    if (p.status === "funded" && p.work_status === "in_progress") return `Freelancer is working. ${p.escrow_eth || ethFor(p)} ETH is locked in escrow.`;
+    if (p.status === "funded") return `${p.escrow_eth || ethFor(p)} ETH locked in escrow. Waiting for the freelancer to start.`;
+    if (p.status === "disputed") return "In dispute — payment is frozen until the admin decides.";
+    if (p.status === "completed") return "Completed — payment released to the freelancer.";
+    if (p.status === "refunded") return "Refunded to you after dispute review.";
+    if (p.status === "cancelled") return "Cancelled.";
+    return "";
+}
+
+function renderProjects() {
+
+    const container = document.getElementById("projectList");
+
+    if (!projects.length) {
+        container.innerHTML = `<div class="empty">You haven't posted any projects yet.</div>`;
+        return;
+    }
+
+    container.innerHTML = projects.map(project => {
+
+        const id = Number(project.id);
+        const count = applications.filter(a => Number(a.project_id) === id).length;
+        const funded = project.status === "funded";
+        const canFund = project.status === "assigned";
+        const canApprove = funded && project.work_status === "submitted";
+        const canDispute = funded;
+        const revisionsLeft = Math.max(0, 2 - Number(project.revision_count || 0));
+
+        return `
+        <div class="project-card">
+
+            <div class="project-heading">
+                <h3>${escapeHTML(project.title)}</h3>
+                <button class="secondary-btn" onclick="toggleDetails(${id})">View details ▼</button>
+            </div>
+
+            <div class="project-meta">
+                ${money(project.budget_inr)} &nbsp; | &nbsp;
+                ${count} application(s) &nbsp; | &nbsp;
+                ${statusBadge(project.status)}
+            </div>
+
+            <p class="stage"><strong>Stage:</strong> ${escapeHTML(projectStage(project))}</p>
+
+            ${project.freelancer_name ? `
+            <p class="stage"><strong>Freelancer:</strong> <a class="link" href="#" onclick="event.preventDefault(); viewFreelancer(${Number(project.freelancer_id)})">${escapeHTML(project.freelancer_name)}</a>
+                ${project.freelancer_wallet || project.status !== "assigned" ? "" : `<span class="warn">(has not linked a wallet yet — they must connect MetaMask before you can fund)</span>`}
+            </p>` : ""}
+
+            ${project.work_link ? `
+            <div class="delivery">
+                <p><strong>📦 Delivery:</strong> <a class="link" href="${escapeHTML(project.work_link)}" target="_blank" rel="noopener">Open delivery ↗</a></p>
+                <p><strong>Notes:</strong> ${escapeHTML(project.work_notes || "—")}</p>
+            </div>` : ""}
+
+            <div class="actions">
+                ${canFund ? `<button class="primary-btn" onclick="fundEscrow(${id}, this)">🔒 Fund Escrow (${ethFor(project)} ETH)</button>` : ""}
+                ${canApprove ? `<button class="primary-btn" onclick="approveAndRelease(${id}, this)">✅ Approve & Release Payment</button>` : ""}
+                ${canApprove && revisionsLeft > 0 ? `<button class="secondary-action" onclick="toggleBox('changes-${id}')">✏️ Request Changes (${revisionsLeft} left)</button>` : ""}
+                ${canDispute ? `<button class="danger-btn" onclick="toggleBox('dispute-${id}')">⚠️ Raise Dispute</button>` : ""}
+            </div>
+
+            ${canApprove && revisionsLeft > 0 ? `
+            <form class="inline-form project-details" id="changes-${id}" onsubmit="requestChanges(event, ${id})">
+                <div class="field">
+                    <label>What needs to be fixed? *</label>
+                    <textarea id="changes-text-${id}" minlength="10" maxlength="2000" required
+                        placeholder="List the exact changes, e.g. 'Monthly report shows wrong totals; add CSV export'."></textarea>
+                </div>
+                <div class="field" style="max-width:220px">
+                    <label>Days to fix</label>
+                    <input type="number" id="changes-days-${id}" min="1" max="14" value="3">
+                </div>
+                <button type="submit" class="secondary-action">Send to freelancer</button>
+            </form>` : ""}
+
+            ${project.status === "funded" && project.work_status === "revision_requested" ? `
+            <div class="callout info">
+                <b>✏️ Revision ${Number(project.revision_count) || 1} in progress${project.revision_due ? " · due " + formatDate(project.revision_due) : ""}</b>
+                ${escapeHTML(project.revision_notes || "")}
+            </div>` : ""}
+
+            ${project.status === "disputed" ? `
+            <div class="callout warn">
+                <b>⚖️ Dispute under admin review</b>
+                ${disputeStatusLine(project)}
+            </div>` : ""}
+
+            ${project.freelancer_id && !["open", "cancelled"].includes(project.status)
+                ? threadBox(id, `💬 Discussion with ${escapeHTML((project.freelancer_name || "freelancer").split(" ")[0])}${Number(project.message_count) ? " (" + Number(project.message_count) + ")" : ""}`, project.status === "disputed")
+                : ""}
+
+            ${project.status === "completed" && project.freelancer_id ? (project.review_rating ? `
+            <div class="delivery">
+                <p><strong>Your rating:</strong> ${stars(project.review_rating)} ${project.review_comment ? "— “" + escapeHTML(project.review_comment) + "”" : ""}</p>
+            </div>` : `
+            <form class="inline-form" id="rate-${id}" onsubmit="submitReview(event, ${id})">
+                <div class="field">
+                    <label>⭐ Rate ${escapeHTML(project.freelancer_name || "the freelancer")} — this builds their public reputation</label>
+                    <div class="star-picker">
+                        ${[1,2,3,4,5].map(n => `<button type="button" class="star-btn" onclick="pickRating(${id}, ${n})">★</button>`).join("")}
+                    </div>
+                </div>
+                <div class="field">
+                    <textarea id="review-${id}" maxlength="1000" placeholder="How was the quality, communication and timeliness? (optional)"></textarea>
+                </div>
+                <button type="submit" class="primary-btn">Submit Review</button>
+            </form>`) : ""}
+
+            ${canDispute ? `
+            <form class="inline-form project-details" id="dispute-${id}" onsubmit="raiseDispute(event, ${id})">
+                <div class="field">
+                    <label>What is the problem? *</label>
+                    <textarea id="reason-${id}" minlength="10" maxlength="2000" required
+                        placeholder="Explain clearly. Payment stays locked until the admin reviews it."></textarea>
+                </div>
+                <button type="submit" class="danger-btn">Send Dispute</button>
+            </form>` : ""}
+
+            <div class="project-details" id="details-${id}">
+                <p><strong>Description:</strong> ${escapeHTML(project.description || "Not provided")}</p>
+                <p><strong>Skills:</strong> ${escapeHTML(project.skills || "Not specified")}</p>
+                <p><strong>Deadline:</strong> ${escapeHTML(project.deadline || "Not specified")}</p>
+                <p><strong>Posted:</strong> ${formatDate(project.created_at)}</p>
+                <p><strong>Escrow amount:</strong> ${project.escrow_eth ? escapeHTML(project.escrow_eth) + " ETH" : ethFor(project) + " ETH (not funded yet)"}</p>
+                <p><strong>Escrow transaction:</strong> ${txLink(project.escrow_tx)}</p>
+                <p><strong>Release transaction:</strong> ${txLink(project.release_tx)}</p>
+                ${project.dispute_reason ? `<p><strong>Dispute:</strong> ${escapeHTML(project.dispute_reason)} (raised by ${escapeHTML(project.disputed_by || "—")})</p>` : ""}
+                ${project.resolution_outcome ? `<p><strong>Admin decision:</strong> ${project.resolution_outcome === "freelancer" ? "Freelancer paid" : "Refunded to you"} ${project.resolution_note ? "— " + escapeHTML(project.resolution_note) : ""}</p>` : ""}
+                <p><strong>Project ID:</strong> ${id}</p>
+            </div>
+
+        </div>`;
+
+    }).join("");
+
+    projects.filter(p => p.status === "disputed").forEach(p => loadThread(Number(p.id)));
+}
+
+// TOGGLE PROJECT DETAILS
+function toggleDetails(id) {
+
+    const details = document.getElementById("details-" + id);
+
+    if (details) details.classList.toggle("show");
+}
+
+// POST PROJECT
+document.getElementById("projectForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const button = document.getElementById("postButton");
+
+        button.disabled = true;
+        button.textContent = "Publishing...";
+
+        const projectData = {
+
+            title: document.getElementById("title").value.trim(),
+
+            description: document.getElementById("description").value.trim(),
+
+            skills: document.getElementById("skills").value.trim(),
+
+            budget_inr: Number(document.getElementById("budget").value),
+
+            deadline: document.getElementById("deadline").value
+
+        };
+
+        try {
+
+            await api("/projects", {
+
+                method: "POST",
+
+                body: JSON.stringify(projectData)
+
+            });
+
+            this.reset();
+
+            showMessage("Project published successfully!");
+
+            await loadDashboard();
+
+            showSection(
+                "projects",
+                document.querySelectorAll(".nav button")[1]
+            );
+
+        } catch (error) {
+
+            showMessage(error.message, "error");
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Publish Project";
+
+        }
+    }
+);
+
+// APPLICATIONS — professional applicant view
+function stars(value, size = 14) {
+    const v = Math.round(Number(value) || 0);
+    return `<span class="stars" style="font-size:${size}px" aria-label="${v} out of 5">${"★".repeat(v)}<span class="stars-off">${"★".repeat(5 - v)}</span></span>`;
+}
+
+function initials(name) {
+    return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+}
+
+function splitSkills(text) {
+    return String(text || "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+}
+
+function skillChips(freelancerSkills, projectSkills) {
+    const wanted = splitSkills(projectSkills).map(s => s.toLowerCase());
+    return splitSkills(freelancerSkills).map(skill => {
+        const match = wanted.includes(skill.toLowerCase());
+        return `<span class="chip ${match ? "match" : ""}">${match ? "✓ " : ""}${escapeHTML(skill)}</span>`;
+    }).join("");
+}
+
+function skillMatch(freelancerSkills, projectSkills) {
+    const wanted = splitSkills(projectSkills).map(s => s.toLowerCase());
+    if (!wanted.length) return null;
+    const have = splitSkills(freelancerSkills).map(s => s.toLowerCase());
+    return { hit: wanted.filter(s => have.includes(s)).length, total: wanted.length };
+}
+
+function profileLinks(f) {
+    const links = [
+        ["🌐 Portfolio", f.portfolio_url],
+        ["💻 GitHub", f.github_url],
+        ["💼 LinkedIn", f.linkedin_url]
+    ].filter(([, url]) => /^https?:\/\//i.test(String(url || "")));
+    return links.map(([label, url]) =>
+        `<a class="profile-link" href="${escapeHTML(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${label} ↗</a>`
+    ).join("");
+}
+
+function ratingLine(stats) {
+    return stats.review_count
+        ? `${stars(stats.avg_rating)} <b>${stats.avg_rating}</b> <span class="muted-text">(${stats.review_count} review${stats.review_count > 1 ? "s" : ""})</span>`
+        : `<span class="new-badge">New on VeriFlow</span>`;
+}
+
+function reviewItem(r) {
+    return `
+        <div class="review">
+            <div class="review-head">${stars(r.rating, 13)} <span class="muted-text">· ${escapeHTML(r.project_title || "Project")}</span></div>
+            ${r.comment ? `<p>“${escapeHTML(r.comment)}”</p>` : ""}
+            <div class="muted-text small-text">— ${escapeHTML(r.client_name || "Client")}, ${formatDate(r.created_at)}</div>
+        </div>`;
+}
+
+function renderApplications() {
+
+    const container = document.getElementById("applicationList");
+
+    if (!applications.length) {
+        container.innerHTML = `<div class="empty">No applications received yet.</div>`;
+        return;
+    }
+
+    const list = applicationFilter
+        ? applications.filter(a => Number(a.project_id) === Number(applicationFilter))
+        : applications;
+
+    const filterBar = applicationFilter
+        ? `<div class="filter-bar">Showing applicants for one project.
+             <button class="secondary-btn" onclick="applicationFilter = null; renderApplications()">Show all</button></div>`
+        : "";
+
+    // Best candidates first: pending, then rating, then completed jobs
+    const sorted = [...list].sort((a, b) => {
+        const pa = a.status === "pending" ? 0 : 1, pb = b.status === "pending" ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        const sa = withDemo(a.freelancer)?.stats || {}, sb = withDemo(b.freelancer)?.stats || {};
+        return (sb.avg_rating || 0) - (sa.avg_rating || 0) || (sb.completed || 0) - (sa.completed || 0);
+    });
+
+    container.innerHTML = filterBar + sorted.map(application => {
+        const f = withDemo(application.freelancer || { id: application.freelancer_id, name: application.freelancer_name, stats: {}, recent_reviews: [] });
+        const s = f.stats || {};
+        const project = projects.find(p => Number(p.id) === Number(application.project_id)) || {};
+        const match = skillMatch(f.skills, project.skills);
+        const canDecide = application.status === "pending" && application.project_status === "open";
+        const bid = application.proposed_budget == null
+            ? `Accepts ${money(project.budget_inr)}`
+            : `Bid ${money(application.proposed_budget)}`;
+
+        return `
+        <div class="applicant-card">
+
+            <div class="applicant-top">
+                <div class="avatar">${escapeHTML(initials(f.name))}</div>
+                <div class="applicant-main">
+                    <div class="applicant-name">
+                        ${escapeHTML(f.name || "Freelancer")}
+                        ${f.wallet_verified ? `<span class="verified" title="Wallet linked and signature-verified">✔ Wallet verified</span>` : ""}
+                    </div>
+                    <div class="headline">${escapeHTML(f.headline || "No headline yet")}</div>
+                    <div class="rating-line">${ratingLine(s)}</div>
+                </div>
+                <div class="applicant-side">
+                    ${statusBadge(application.status || "pending")}
+                    <div class="bid">${bid}</div>
+                    <div class="muted-text small-text">for ${escapeHTML(application.project_title || "Project")}</div>
+                </div>
+            </div>
+
+            <div class="metrics">
+                <div><b>${s.completed || 0}</b><span>Jobs completed</span></div>
+                <div><b>${s.success_rate == null ? "—" : s.success_rate + "%"}</b><span>Success rate</span></div>
+                <div><b>${f.experience_years == null ? "—" : f.experience_years + " yrs"}</b><span>Experience</span></div>
+                <div><b>${s.earned_eth ? s.earned_eth + " ETH" : "—"}</b><span>Earned on VeriFlow</span></div>
+                <div><b>${s.disputes || 0}</b><span>Disputes</span></div>
+            </div>
+
+            ${f.skills ? `
+            <div class="skills-row">
+                ${match ? `<span class="match-score ${match.hit === match.total ? "full" : ""}">Skill match ${match.hit}/${match.total}</span>` : ""}
+                ${skillChips(f.skills, project.skills)}
+            </div>` : ""}
+
+            ${(f.recent_reviews || []).length ? `
+            <div class="reviews-block">
+                <div class="block-title">Recent client reviews</div>
+                ${f.recent_reviews.map(reviewItem).join("")}
+            </div>` : `
+            <div class="reviews-block empty-reviews">No client reviews yet. This freelancer hasn't completed a VeriFlow project.</div>`}
+
+            <div class="applicant-footer">
+                <div class="links">
+                    ${f.location ? `<span class="muted-text">📍 ${escapeHTML(f.location)}</span>` : ""}
+                    ${f.member_since ? `<span class="muted-text">${f.location ? "· " : ""}Member since ${formatDate(f.member_since)}</span>` : ""}
+                    ${profileLinks(f)}
+                </div>
+                <div class="actions" style="margin-top:0">
+                    <button class="secondary-btn" onclick="viewFreelancer(${Number(application.freelancer_id)})">View full profile</button>
+                    ${canDecide ? `
+                    <button class="danger-btn" onclick="decideApplication(${Number(application.id)}, 'reject', this)">Reject</button>
+                    <button class="primary-btn" onclick="decideApplication(${Number(application.id)}, 'accept', this)">Hire ${escapeHTML((f.name || "").split(" ")[0])}</button>` : ""}
+                </div>
+            </div>
+
+        </div>`;
+    }).join("");
+}
+
+// FULL PROFILE MODAL
+async function viewFreelancer(id) {
+    const modal = document.getElementById("profileModal");
+    const body = document.getElementById("profileBody");
+    body.innerHTML = `<div class="empty">Loading profile...</div>`;
+    modal.classList.add("show");
+
+    try {
+        const { freelancer: real } = await api(`/freelancers/${id}`);
+        const f = withDemo(real);
+        const s = f.stats || {};
+
+        body.innerHTML = `
+            <div class="applicant-top" style="margin-bottom:16px">
+                <div class="avatar big">${escapeHTML(initials(f.name))}</div>
+                <div class="applicant-main">
+                    <div class="applicant-name" style="font-size:22px">
+                        ${escapeHTML(f.name)}
+                        ${f.wallet_verified ? `<span class="verified">✔ Wallet verified</span>` : ""}
+                    </div>
+                    <div class="headline">${escapeHTML(f.headline || "No headline yet")}</div>
+                    <div class="rating-line">${ratingLine(s)}</div>
+                    <div class="muted-text small-text" style="margin-top:6px">
+                        ${f.location ? "📍 " + escapeHTML(f.location) + " · " : ""}
+                        ${f.hourly_rate_inr ? money(f.hourly_rate_inr) + "/hr · " : ""}
+                        Member since ${formatDate(f.member_since)}
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics">
+                <div><b>${s.completed || 0}</b><span>Jobs completed</span></div>
+                <div><b>${s.success_rate == null ? "—" : s.success_rate + "%"}</b><span>Success rate</span></div>
+                <div><b>${f.experience_years == null ? "—" : f.experience_years + " yrs"}</b><span>Experience</span></div>
+                <div><b>${s.earned_eth ? s.earned_eth + " ETH" : "—"}</b><span>Earned</span></div>
+                <div><b>${s.active || 0}</b><span>Active now</span></div>
+            </div>
+
+            ${f.bio ? `<div class="block-title">About</div><p class="bio">${escapeHTML(f.bio)}</p>` : ""}
+
+            ${f.skills ? `<div class="block-title">Skills</div><div class="skills-row">${skillChips(f.skills, "")}</div>` : ""}
+
+            <div class="links" style="margin:12px 0">${profileLinks(f)}</div>
+
+            <div class="block-title">Completed on VeriFlow (${f.completed_projects.length})</div>
+            ${f.completed_projects.length
+                ? f.completed_projects.map(p => `
+                    <div class="history-row">
+                        <div><b>${escapeHTML(p.title)}</b><div class="muted-text small-text">for ${escapeHTML(p.client_name)} · ${money(p.budget_inr)}</div></div>
+                        <div>${p.rating ? stars(p.rating, 13) : '<span class="muted-text small-text">Not rated</span>'}</div>
+                    </div>`).join("")
+                : `<div class="empty small-text">No completed projects yet.</div>`}
+
+            <div class="block-title" style="margin-top:16px">All client reviews (${f.reviews.length})</div>
+            ${f.reviews.length ? f.reviews.map(reviewItem).join("") : `<div class="empty small-text">No reviews yet.</div>`}
+        `;
+    } catch (error) {
+        body.innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+function closeProfile() {
+    document.getElementById("profileModal").classList.remove("show");
+}
+
+// RATE FREELANCER (after a completed project)
+let selectedRating = {};
+
+function pickRating(projectId, value) {
+    selectedRating[projectId] = value;
+    document.querySelectorAll(`#rate-${projectId} .star-btn`).forEach((b, i) => {
+        b.classList.toggle("on", i < value);
+    });
+}
+
+async function submitReview(event, projectId) {
+    event.preventDefault();
+    const rating = selectedRating[projectId];
+    if (!rating) return showMessage("Choose 1 to 5 stars.", "error");
+
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+
+    try {
+        const result = await api(`/projects/${projectId}/review`, {
+            method: "POST",
+            body: JSON.stringify({ rating, comment: document.getElementById("review-" + projectId).value.trim() })
+        });
+        showMessage(result.message || "Review saved.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+async function decideApplication(id, action, button) {
+    if (action === "accept" && !confirm("Hire this freelancer? Other applicants for this project will be declined automatically.")) return;
+    button.disabled = true;
+    try {
+        const result = await api(`/applications/${id}/${action}`, { method: "POST", body: JSON.stringify({}) });
+        showMessage(result.message || "Done.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+function toggleBox(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("show");
+}
+
+// ---------- ESCROW (MetaMask + VeriFlow contract) ----------
+
+async function getEscrowContract() {
+    if (!window.ethereum) throw new Error("MetaMask is not installed.");
+    if (!config?.escrow_address) throw new Error("Escrow contract is not configured on the server yet (.env ESCROW_CONTRACT_ADDRESS).");
+    if (!currentUser.wallet_address) throw new Error("Link your MetaMask wallet first (Connect MetaMask in the sidebar).");
+
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (chainId !== config.chain_id_hex) {
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: config.chain_id_hex }] });
+    }
+
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    const active = await signer.getAddress();
+
+    if (active.toLowerCase() !== currentUser.wallet_address.toLowerCase()) {
+        throw new Error(`MetaMask is on ${active.slice(0, 8)}…, but your linked wallet is ${currentUser.wallet_address.slice(0, 8)}…. Switch account in MetaMask.`);
+    }
+
+    return new ethers.Contract(config.escrow_address, config.escrow_abi, signer);
+}
+
+function chainErrorText(error) {
+    if (error?.code === "ACTION_REJECTED" || error?.code === 4001) return "You cancelled the transaction in MetaMask.";
+    if (error?.code === "INSUFFICIENT_FUNDS") return "Not enough Sepolia ETH in your wallet (amount + gas).";
+    return error?.shortMessage || error?.reason || error?.message || "Transaction failed.";
+}
+
+// Ask the server to compare the database with the escrow contract and fix any mismatch
+async function syncEscrow(id, quiet = false) {
+    try {
+        const result = await api(`/projects/${id}/sync-escrow`, { method: "POST", body: JSON.stringify({}) });
+        if (result.synced) {
+            if (!quiet) showMessage(result.message);
+            return true;
+        }
+    } catch (error) {
+        if (!quiet) showMessage(error.message, "error");
+    }
+    return false;
+}
+
+// On page load: if a funding/release happened on-chain but wasn't recorded, fix it
+let autoSyncDone = false;
+async function autoSyncEscrows() {
+    if (autoSyncDone || !config?.escrow_address) return;
+    autoSyncDone = true;
+    const candidates = projects.filter(p => p.status === "assigned" || (p.status === "funded" && p.work_status === "submitted"));
+    if (!candidates.length) return;
+    const results = await Promise.all(candidates.map(p => syncEscrow(Number(p.id), true)));
+    if (results.some(Boolean)) {
+        showMessage("Escrow records were synced with the blockchain.");
+        await loadDashboard();
+    }
+}
+
+async function fundEscrow(id, button) {
+    const project = projects.find(p => Number(p.id) === id);
+    if (!project) return;
+
+    if (!project.freelancer_wallet) {
+        return showMessage("The freelancer has not linked a wallet yet. Ask them to click Connect MetaMask.", "error");
+    }
+
+    const eth = ethFor(project);
+    if (Number(eth) <= 0) return showMessage("Budget is too small to convert to ETH.", "error");
+    if (!confirm(`Lock ${eth} ETH (${money(project.budget_inr)}) in the VeriFlow escrow?\n\nIt will be released to the freelancer only when you approve the work.`)) return;
+
+    button.disabled = true;
+    button.textContent = "Confirm in MetaMask...";
+
+    try {
+        const escrow = await getEscrowContract();
+
+        // Already locked on-chain (e.g. an earlier attempt)? Sync instead of paying twice.
+        const existing = await escrow.getEscrow(id);
+        if (Number(existing.status) !== 0) {
+            button.textContent = "Syncing with blockchain...";
+            await syncEscrow(id);
+            await loadDashboard();
+            return;
+        }
+
+        const tx = await escrow.fund(id, project.freelancer_wallet, { value: ethers.parseEther(eth) });
+
+        button.textContent = "Waiting for Sepolia...";
+        await tx.wait();
+
+        const result = await api(`/projects/${id}/fund`, { method: "POST", body: JSON.stringify({ tx_hash: tx.hash }) });
+        showMessage(result.message || "Escrow funded!");
+        await loadDashboard();
+
+    } catch (error) {
+        const text = chainErrorText(error);
+        if (/already funded|not confirmed|not found yet/i.test(text)) {
+            // The ETH is on-chain — bring the records up to date
+            if (await syncEscrow(id)) { await loadDashboard(); return; }
+        }
+        showMessage(text, "error");
+        button.disabled = false;
+        button.textContent = `🔒 Fund Escrow (${eth} ETH)`;
+    }
+}
+
+async function approveAndRelease(id, button) {
+    const project = projects.find(p => Number(p.id) === id);
+    if (!project) return;
+
+    if (!confirm(`Approve the work and release ${project.escrow_eth || ethFor(project)} ETH to ${project.freelancer_name}?\n\nThis cannot be undone.`)) return;
+
+    button.disabled = true;
+    button.textContent = "Confirm in MetaMask...";
+
+    try {
+        const escrow = await getEscrowContract();
+
+        const existing = await escrow.getEscrow(id);
+        if (Number(existing.status) === 2) {
+            button.textContent = "Syncing with blockchain...";
+            await syncEscrow(id);
+            await loadDashboard();
+            return;
+        }
+
+        const tx = await escrow.releaseToFreelancer(id);
+
+        button.textContent = "Waiting for Sepolia...";
+        await tx.wait();
+
+        const result = await api(`/projects/${id}/release`, { method: "POST", body: JSON.stringify({ tx_hash: tx.hash }) });
+        showMessage(result.message || "Payment released!");
+        await loadDashboard();
+
+    } catch (error) {
+        const text = chainErrorText(error);
+        if (/not active|not confirmed|not found yet/i.test(text)) {
+            if (await syncEscrow(id)) { await loadDashboard(); return; }
+        }
+        showMessage(text, "error");
+        button.disabled = false;
+        button.textContent = "✅ Approve & Release Payment";
+    }
+}
+
+function disputeStatusLine(p) {
+    const by = p.disputed_by === "client" ? "You raised this dispute" : "The freelancer raised this dispute";
+    const otherReplied = p.disputed_by === "client" ? Number(p.freelancer_replies) > 0 : Number(p.client_replies) > 0;
+    const left = hoursLeft(p.disputed_at, 48);
+    const wait = otherReplied
+        ? (p.disputed_by === "client" ? "The freelancer has responded." : "You have responded.")
+        : (left !== null && left > 0 ? `Waiting for a response (${left}h left of 48h).` : "Response window ended.");
+    return `${by}. ${wait} The admin will decide: order rework, pay the freelancer, or refund you. Payment stays locked meanwhile.`;
+}
+
+async function requestChanges(event, id) {
+    event.preventDefault();
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+        const result = await api(`/projects/${id}/request-changes`, {
+            method: "POST",
+            body: JSON.stringify({
+                notes: document.getElementById("changes-text-" + id).value.trim(),
+                days: Number(document.getElementById("changes-days-" + id).value) || 3
+            })
+        });
+        showMessage(result.message || "Changes requested.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+async function raiseDispute(event, id) {
+    event.preventDefault();
+    if (!confirm("Raise a dispute? The payment will stay locked until the admin decides.")) return;
+
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+
+    try {
+        const result = await api(`/projects/${id}/dispute`, {
+            method: "POST",
+            body: JSON.stringify({ reason: document.getElementById("reason-" + id).value.trim() })
+        });
+        showMessage(result.message || "Dispute raised.");
+        await loadDashboard();
+    } catch (error) {
+        showMessage(error.message, "error");
+        button.disabled = false;
+    }
+}
+
+// CONNECT METAMASK
+async function connectWallet() {
+
+    if (!window.ethereum) {
+
+        showMessage(
+            "MetaMask is not installed. Please install the MetaMask extension.",
+            "error"
+        );
+
+        return;
+    }
+
+    try {
+
+        const accounts = await window.ethereum.request({
+            method: "eth_requestAccounts"
+        });
+
+        const address = accounts[0];
+
+        const chain = await window.ethereum.request({
+            method: "eth_chainId"
+        });
+
+        if (chain !== "0xaa36a7") {
+
+            showMessage(
+                "Please switch MetaMask to Sepolia test network.",
+                "error"
+            );
+
+            return;
+        }
+
+        const message =
+            `Link this wallet to VeriFlow account #${currentUser.id}`;
+
+        const signature = await window.ethereum.request({
+
+            method: "personal_sign",
+
+            params: [message, address]
+
+        });
+
+        await api("/auth/wallet", {
+
+            method: "PATCH",
+
+            body: JSON.stringify({
+
+                wallet_address: address,
+
+                signature: signature
+
+            })
+
+        });
+
+        walletAddress = address;
+        currentUser.wallet_address = address;
+
+        updateWalletUI();
+
+        showMessage("MetaMask wallet linked successfully!");
+
+    } catch (error) {
+
+        showMessage(
+            error.message || "Wallet connection failed.",
+            "error"
+        );
+
+    }
+}
+
+// UPDATE WALLET UI
+function updateWalletUI() {
+
+    document.getElementById("walletAddress").textContent =
+        walletAddress.slice(0, 8) + "..." + walletAddress.slice(-6);
+
+    document.getElementById("walletButton").textContent =
+        "Wallet Connected";
+}
+
+// METAMASK ACCOUNT CHANGES
+if (window.ethereum) {
+
+    window.ethereum.on("accountsChanged", accounts => {
+
+        if (!accounts.length) {
+
+            walletAddress = "";
+
+            document.getElementById("walletAddress").textContent =
+                "Not connected";
+
+            document.getElementById("walletButton").textContent =
+                "Connect MetaMask";
+
+        } else if (
+            walletAddress &&
+            accounts[0].toLowerCase() !== walletAddress.toLowerCase()
+        ) {
+
+            showMessage(
+                "Wallet account changed. Reconnect to link the new account.",
+                "error"
+            );
+
+        }
+
+    });
+
+}
+
+// LOGOUT
+async function logout() {
+
+    try {
+
+        await api("/auth/logout", {
+            method: "POST"
+        });
+
+    } catch (error) {
+
+        console.error("Logout:", error.message);
+
+    } finally {
+
+        sessionStorage.removeItem(TAB_SESSION_KEY);
+
+        window.location.href = "index.html";
+
+    }
+}
+
+// ESCAPE HTML
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[char]);
+
+}
+
+// FORMAT DATE
+function formatDate(value) {
+
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return escapeHTML(value);
+
+    return date.toLocaleDateString("en-IN");
+
+}
+
+// START
+init();
+
+</script>
+
+</body>
+</html>
